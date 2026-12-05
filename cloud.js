@@ -102,8 +102,30 @@ async function google() {
 function line() {
   if (inPreview()) return toast(w().preview);
   if (!LINE_READY) return toast(w().lineSoon);
-  location.href = '/api/line/login?lang=' + encodeURIComponent(st.lang);
+  const u = '/api/line/login?lang=' + encodeURIComponent(st.lang);
+  if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) { location.href = u; return; }
+  // 手機桌面 App：iPhone 會把 LINE 登入開到瀏覽器，登入完由 App 自己來領結果
+  const h = crypto.randomUUID() + '-' + crypto.randomUUID();
+  try { localStorage.setItem('bl-line-h', JSON.stringify({ h, t: Date.now() })); } catch (e) {}
+  window.open(u + '&h=' + h, '_blank');
+  dlg.classList.remove('on');
+  waitLine();
 }
+let lineTimer = null;
+async function claimLine() {
+  let o = null; try { o = JSON.parse(localStorage.getItem('bl-line-h')); } catch (e) {}
+  if (!o || Date.now() - o.t > 600000) { localStorage.removeItem('bl-line-h'); clearInterval(lineTimer); return; }
+  try {
+    const r = await fetch('/api/line/claim?h=' + encodeURIComponent(o.h), { cache: 'no-store' });
+    if (r.status !== 200) return;
+    const { token } = await r.json(); if (!token) return;
+    localStorage.removeItem('bl-line-h'); clearInterval(lineTimer);
+    const { error } = await sb.auth.verifyOtp({ token_hash: token, type: 'magiclink' });
+    if (error) toast(error.message);
+  } catch (e) {}
+}
+function waitLine() { clearInterval(lineTimer); lineTimer = setInterval(claimLine, 2000); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && localStorage.getItem('bl-line-h')) { claimLine(); waitLine(); } });
 async function logout() {
   await sb.auth.signOut();
   user = null; sync = { known: {}, prof: '' }; keepSync();
@@ -236,4 +258,5 @@ sb.auth.onAuthStateChange(async (ev, session) => {
   }
 });
 await lineReturn();
+if (localStorage.getItem('bl-line-h')) { claimLine(); waitLine(); }
 paint();
