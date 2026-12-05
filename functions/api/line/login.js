@@ -1,0 +1,23 @@
+// 美好蒔光：LINE 登入第一步 → 轉到 LINE 授權頁
+export async function onRequestGet({ request, env }) {
+  const url = new URL(request.url);
+  const state = crypto.randomUUID();
+  const nonce = crypto.randomUUID();
+  const lang = url.searchParams.get('lang') || 'zh';
+  const auth = new URL('https://access.line.me/oauth2/v2.1/authorize');
+  auth.search = new URLSearchParams({
+    response_type: 'code',
+    client_id: env.LINE_CHANNEL_ID,
+    redirect_uri: `${url.origin}/api/line/callback`,
+    state, nonce,
+    scope: 'profile openid email',
+    ui_locales: { zh: 'zh-TW', en: 'en', ja: 'ja', ko: 'ko' }[lang] || 'zh-TW'
+  });
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: auth.toString(),
+      'Set-Cookie': `bl_line=${state}.${nonce}; Path=/api/line; Max-Age=600; HttpOnly; Secure; SameSite=Lax`
+    }
+  });
+}
