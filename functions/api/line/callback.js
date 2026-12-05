@@ -18,7 +18,7 @@ export async function onRequestGet({ request, env }) {
     body: new URLSearchParams({
       grant_type: 'authorization_code', code,
       redirect_uri: `${url.origin}/api/line/callback`,
-      client_id: env.LINE_CHANNEL_ID, client_secret: env.LINE_CHANNEL_SECRET
+      client_id: env.LINE_CHANNEL_ID || '2013007202', client_secret: env.LINE_CHANNEL_SECRET
     })
   }).then(r => r.json());
   if (!tok.id_token) return back('token');
@@ -27,7 +27,7 @@ export async function onRequestGet({ request, env }) {
   const v = await fetch('https://api.line.me/oauth2/v2.1/verify', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ id_token: tok.id_token, client_id: env.LINE_CHANNEL_ID, nonce })
+    body: new URLSearchParams({ id_token: tok.id_token, client_id: env.LINE_CHANNEL_ID || '2013007202', nonce })
   }).then(r => r.json());
   if (!v.sub) return back('verify');
 

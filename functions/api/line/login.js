@@ -7,10 +7,10 @@ export async function onRequestGet({ request, env }) {
   const auth = new URL('https://access.line.me/oauth2/v2.1/authorize');
   auth.search = new URLSearchParams({
     response_type: 'code',
-    client_id: env.LINE_CHANNEL_ID,
+    client_id: env.LINE_CHANNEL_ID || '2013007202',
     redirect_uri: `${url.origin}/api/line/callback`,
     state, nonce,
-    scope: 'profile openid email',
+    scope: 'profile openid',
     ui_locales: { zh: 'zh-TW', en: 'en', ja: 'ja', ko: 'ko' }[lang] || 'zh-TW'
   });
   return new Response(null, {
