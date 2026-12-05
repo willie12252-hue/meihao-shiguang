@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/png" href="/favicon-64.png"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="美好蒔光"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="i18n_ideas.js"></script><meta name="theme-color" content="#28bcc2"><meta name="color-scheme" content="light">
+<script src="i18n_ideas.js"></script><script src="ideas_more.js"></script><meta name="theme-color" content="#28bcc2"><meta name="color-scheme" content="light">
 <title>美好蒔光 Bucket List</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
@@ -486,6 +486,8 @@ const TPLS=[
 {k:'kids',ic:'☀',zh:'和孩子一起的第一次',en:'Firsts with my kids',c:'family',it:'教孩子騎腳踏車|Teach my kid to ride a bike;第一次帶孩子去露營|First family camping trip;一起看一場流星雨|Watch a meteor shower;一起種一棵樹|Plant a tree together;帶孩子去動物園看無尾熊|See koalas at the zoo;一起做一本家庭相簿|Make a family photo album;教孩子游泳|Teach my kid to swim;寫一封信給十年後的孩子|Write a letter for my kid in 10 years'}];
 
 const IDEAS=[];for(const c in IDEAS_RAW)IDEAS_RAW[c].split(';').forEach(s=>{const[zh,en]=s.split('|');IDEAS.push({c,zh,en})});
+// 靈感庫擴充（ideas_more.js）
+if(window.BL_MORE){const M=BL_MORE,D={},TR=window.BL_TR;const reg=a=>{D[a[0]]=a[1];if(a[2])TR.ja[a[0]]=TR.ja[a[0]]||a[2];if(a[3])TR.ko[a[0]]=TR.ko[a[0]]||a[3]};IDEAS.forEach(i=>D[i.zh]=i.en);TPLS.forEach(p=>p.it.split(';').forEach(s=>{const[z,e]=s.split('|');D[z]=D[z]||e}));const have=new Set(IDEAS.map(i=>i.zh));for(const c in M.ideas)M.ideas[c].forEach(a=>{reg(a);if(!have.has(a[0])){IDEAS.push({c,zh:a[0],en:a[1]});have.add(a[0])}});M.extra.forEach(reg);M.tpls.forEach(p=>{TR.ja[p.t[0]]=p.t[2];TR.ko[p.t[0]]=p.t[3];TPLS.push({k:p.k,ic:'',zh:p.t[0],en:p.t[1],c:p.c,img:'banners/'+p.c+'.webp',it:p.it.map(z=>z+'|'+(D[z]||z)).join(';')})})}
 const X={
 zh:{stPct:'完成率',shareIG:'分享到 IG／FB',heroT:'這輩子，一定要做的事',start:'開始',tagline:'把想做的事寫下來，一件一件完成，留下照片和心得。',guest:'訪客模式：資料先存在這支手機',login:'登入',tList:'清單',tIdeas:'靈感',tWall:'回憶',yearTop:'今年想完成的 3 件事',a2hsT:'把美好蒔光放到手機桌面',a2hsSub:'像 App 一樣，一點就打開。',gotIt:'知道了',ios:['用 Safari 打開這個網頁','點下方的「分享」<span class="ico">⬆︎</span>','選「加入主畫面」，再按「新增」'],android:['用 Chrome 打開這個網頁','點右上角「⋮」','選「加到主畫面」或「安裝應用程式」']},
 en:{stPct:'Done',shareIG:'Share to IG / FB',heroT:'Things to do before I die',start:'Start',tagline:'Write down what you want to do, tick it off, keep the memories.',guest:'Guest mode: saved on this phone',login:'Sign in',tList:'List',tIdeas:'Ideas',tWall:'Memories',yearTop:'3 things for this year',a2hsT:'Add to your home screen',a2hsSub:'Open it like an app, in one tap.',gotIt:'Got it',ios:['Open this page in Safari','Tap Share <span class="ico">⬆︎</span>','Choose "Add to Home Screen", then "Add"'],android:['Open this page in Chrome','Tap "⋮" at the top right','Choose "Add to Home screen" or "Install app"']},
@@ -562,7 +564,7 @@ renderIdeas();renderWall();renderMe();if(curId)renderDetail()}
 
 function renderIdeas(){const l=L(),q=$('#ideaSearch').value.trim().toLowerCase(),txt=i=>BL_T(i.zh,i.en);
 const tc=['#28bcc2','#93c240','#ec8a74','#a99be0','#6aa6e0','#e5c443'];
-$('#tpls').innerHTML=TPLS.map((p,k)=>`<button class="tc art" data-tpl="${k}" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(20,45,55,.72)),url(tpl/${p.k}.webp)"><span class="ic"></span><span><b>${esc(BL_T(p.zh,p.en))}</b><br><small>${p.it.split(';').length} ${esc(l.wishes)}</small></span></button>`).join('');
+$('#tpls').innerHTML=TPLS.map((p,k)=>`<button class="tc art" data-tpl="${k}" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(20,45,55,.72)),url(${p.img||'tpl/'+p.k+'.webp'})"><span class="ic"></span><span><b>${esc(BL_T(p.zh,p.en))}</b><br><small>${p.it.split(';').length} ${esc(l.wishes)}</small></span></button>`).join('');
 chips($('#ideaFilters'),[['all',l.all]].concat(CATS.map(([c])=>[c,l.cat[c]])),ideaF,c=>{ideaF=c;renderIdeas()});
 const have=new Set(st.items.map(i=>i.t));
 const arr=IDEAS.filter(i=>(ideaF==='all'||i.c===ideaF)&&(!q||(i.zh+i.en+BL_T(i.zh,i.en)).toLowerCase().includes(q)));
@@ -607,7 +609,7 @@ const b=e.target.closest('[data-a]');
 if(!b){const o=e.target.closest('[data-open]');if(o)openDetail(o.dataset.open);return}
 const id=b.dataset.id,i=st.items.find(x=>x.id===id);if(!i)return;const a=b.dataset.a;
 if(a!=='del')delArm=0;
-if(a==='ck'){if(isDone(i)){i.s=2;delete i.sd[3];save();render()}else openDone(i)}
+if(a==='ck'){openAdv(i)}
 else if(a==='year'){i.year=!i.year;touch();save();render()}
 else if(a==='edit')openEdit(i);
 else if(a==='del'){if(delArm===id){st.items=st.items.filter(x=>x.id!==id);delArm=0;touch();save();curId=null;$('#dlgDetail').classList.remove('on');render()}else{delArm=id;renderDetail()}}
@@ -692,7 +694,230 @@ const ps=Array.from({length:110},()=>({x:innerWidth/2,y:innerHeight*.45,vx:(Math
 const step=()=>{g.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.33;p.vx*=.99;p.a+=.15;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()}if(++fr<110)requestAnimationFrame(step);else g.clearRect(0,0,cv.width,cv.height)};step()}
 
 checkBadges(true);applyLang();document.body.dataset.v='home';
-window.BL={get st(){return st},set st(v){st=v},save,render,L,toast,esc,CATS,TPLS,newItem,show,openTpl,applyLang,renderHero,renderMe,checkBadges};
+// 美好蒔光：推進選單＋完成紀錄（2026-12-05）
+// 點圓圈 → 推進選單；「我完成了」→ 3 步紀錄（記錄 → 感受 → 回憶卡預覽）→ 按「確定完成」才算完成
+(function () {
+const TX = {
+zh: { adv: '下一步要做什麼？', now: '目前狀態：{s}', moveTo: '移到「{s}」', iDid: '我完成了！寫下完成紀錄', viewMem: '查看回憶', undo: '取消完成', undone: '已改回「進行中」，紀錄都還在', openD: '查看詳情', cancel: '取消',
+  f1: '記錄這一刻', f2: '當時的感受', f3: '確認你的回憶卡', fDate: '完成日期', fPlace: '在哪裡', fPlacePh: '例如：北海道・小樽', fWith: '和誰一起', ws: ['自己', '家人', '另一半', '朋友', '同事', '孩子'], fWithPh: '其他（例如：小美）',
+  fPhotos: '照片（最多 3 張）', fAdd: '＋ 照片', fRate: '心情評分', fTags: '這件事讓你覺得…', tags: ['感動', '值得', '好好玩', '好難忘', '超有成就感', '很放鬆', '很勇敢', '想再來一次'], fNote: '一句話心得', fNotePh: '寫下這一刻的心情…',
+  fNext: '下一步', fBack: '上一步', fConfirm: '確定完成 ✓', fSaveEdit: '儲存紀錄', fDraft: '先存草稿', drafted: '已存草稿，狀態在「進行中」，下次接著寫', saved: '紀錄已更新', fCont: '繼續寫完成紀錄', fEdit: '編輯紀錄', hint3: '按下「確定完成」才會正式完成，放進回憶牆。', step: '第 {n} / 3 步', withW: '和 {w}', rateN: ['', '普通', '不錯', '很棒', '超棒', '人生難忘'] },
+en: { adv: 'What\'s next?', now: 'Now: {s}', moveTo: 'Move to "{s}"', iDid: 'I did it! Record it', viewMem: 'View memory', undo: 'Mark as not done', undone: 'Moved back to "In progress" — your notes are kept', openD: 'Open details', cancel: 'Cancel',
+  f1: 'Capture the moment', f2: 'How did it feel?', f3: 'Check your memory card', fDate: 'Date done', fPlace: 'Where', fPlacePh: 'e.g. Otaru, Hokkaido', fWith: 'Who with', ws: ['Myself', 'Family', 'Partner', 'Friends', 'Coworkers', 'Kids'], fWithPh: 'Other (e.g. Amy)',
+  fPhotos: 'Photos (up to 3)', fAdd: '＋ Photo', fRate: 'Rating', fTags: 'It felt…', tags: ['Moving', 'Worth it', 'So fun', 'Unforgettable', 'Proud', 'Relaxing', 'Brave', 'Want to do it again'], fNote: 'One-line note', fNotePh: 'Write about this moment…',
+  fNext: 'Next', fBack: 'Back', fConfirm: 'Mark as done ✓', fSaveEdit: 'Save', fDraft: 'Save draft', drafted: 'Draft saved — it stays "In progress"', saved: 'Memory updated', fCont: 'Continue the record', fEdit: 'Edit record', hint3: 'It only counts as done when you tap "Mark as done".', step: 'Step {n} / 3', withW: 'with {w}', rateN: ['', 'OK', 'Good', 'Great', 'Amazing', 'Unforgettable'] },
+ja: { adv: '次はどうする？', now: '現在：{s}', moveTo: '「{s}」にする', iDid: 'できた！記録を残す', viewMem: '思い出を見る', undo: '完了を取り消す', undone: '「進行中」に戻しました（記録は残っています）', openD: '詳細を見る', cancel: 'キャンセル',
+  f1: 'この瞬間を記録', f2: 'どう感じた？', f3: '思い出カードを確認', fDate: '達成日', fPlace: '場所', fPlacePh: '例：北海道・小樽', fWith: '誰と', ws: ['ひとりで', '家族', 'パートナー', '友達', '同僚', '子ども'], fWithPh: 'その他（例：みき）',
+  fPhotos: '写真（3枚まで）', fAdd: '＋ 写真', fRate: '気分', fTags: 'どんな気持ち？', tags: ['感動', 'やってよかった', '楽しかった', '忘れられない', '達成感', 'リラックス', '勇気が出た', 'またやりたい'], fNote: 'ひとこと', fNotePh: 'この瞬間の気持ちを…',
+  fNext: '次へ', fBack: '戻る', fConfirm: '完了にする ✓', fSaveEdit: '保存', fDraft: '下書き保存', drafted: '下書きを保存しました（「進行中」のままです）', saved: '記録を更新しました', fCont: '記録の続きを書く', fEdit: '記録を編集', hint3: '「完了にする」を押すと正式に完了し、思い出に入ります。', step: 'ステップ {n} / 3', withW: '{w}と', rateN: ['', 'ふつう', 'よかった', 'とてもよかった', '最高', '一生の思い出'] },
+ko: { adv: '다음엔 무엇을 할까요?', now: '현재: {s}', moveTo: '"{s}"(으)로 옮기기', iDid: '해냈어요! 기록 남기기', viewMem: '추억 보기', undo: '완료 취소', undone: '"진행 중"으로 되돌렸어요 (기록은 그대로예요)', openD: '자세히 보기', cancel: '취소',
+  f1: '이 순간 기록하기', f2: '어떤 기분이었나요?', f3: '추억 카드 확인', fDate: '완료 날짜', fPlace: '장소', fPlacePh: '예: 홋카이도 오타루', fWith: '누구와', ws: ['혼자', '가족', '연인', '친구', '동료', '아이'], fWithPh: '기타 (예: 지민)',
+  fPhotos: '사진 (최대 3장)', fAdd: '＋ 사진', fRate: '기분 점수', fTags: '어떤 느낌이었나요?', tags: ['감동', '할 만했어', '재밌었어', '잊지 못해', '뿌듯해', '편안했어', '용감했어', '또 하고 싶어'], fNote: '한 줄 소감', fNotePh: '이 순간의 마음을…',
+  fNext: '다음', fBack: '이전', fConfirm: '완료하기 ✓', fSaveEdit: '저장', fDraft: '임시 저장', drafted: '임시 저장했어요 ("진행 중" 상태로 남아요)', saved: '기록을 수정했어요', fCont: '기록 이어서 쓰기', fEdit: '기록 수정', hint3: '"완료하기"를 눌러야 정식으로 완료되고 추억 벽에 들어가요.', step: '{n} / 3 단계', withW: '{w}와 함께', rateN: ['', '보통', '좋았어', '아주 좋았어', '최고', '평생 기억'] }
+};
+const t = () => TX[st.lang] || TX.zh;
+const SLOTS = ['img', 'img2', 'img3'];
+const photosOf = i => SLOTS.map(s => i[s]).filter(Boolean);
+
+const css = document.createElement('style');
+css.textContent = `
+#advSheet .advt{font-size:19px;font-weight:700;margin:2px 0 4px}
+#advSheet .advn{font-size:14px;color:var(--soft);margin-bottom:12px}
+#advSheet .ab{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:13px 16px;margin-top:8px;font-size:16px;color:var(--ink)}
+#advSheet .ab.main{background:var(--skyd);color:#fff;border:0;font-weight:700;text-align:center}
+#advSheet .ab.sub{background:transparent;text-align:center;color:var(--soft)}
+#flowSheet .fh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#flowSheet .fh small{color:var(--soft)}
+#flowSheet .fx{border:0;background:transparent;font-size:22px;color:var(--soft);padding:4px 8px}
+#flowSheet .pd{display:flex;gap:6px;margin:10px 0 4px}#flowSheet .pd i{flex:1;height:5px;border-radius:9px;background:var(--line)}#flowSheet .pd i.on{background:var(--skyd)}
+#flowSheet .ft{font-size:17px;font-weight:700;margin:8px 0 2px}
+#flowSheet label{display:block;font-size:14px;color:var(--soft);margin:14px 0 6px}
+#flowSheet input[type=text],#flowSheet input[type=date],#flowSheet textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;font-size:16px;font-family:inherit;color:var(--ink)}
+#flowSheet textarea{min-height:90px;resize:vertical}
+#flowSheet .cs{display:flex;flex-wrap:wrap;gap:8px}
+#flowSheet .cs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:15px;color:var(--ink)}
+#flowSheet .cs button.on{background:var(--skyd);border-color:var(--skyd);color:#fff}
+#flowSheet .ph3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#flowSheet .ph3 .p{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--card);border:1px dashed var(--line);display:grid;place-content:center;color:var(--soft);font-size:15px}
+#flowSheet .ph3 .p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#flowSheet .ph3 .p button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:13px}
+#flowSheet .rate{display:flex;gap:6px;align-items:center}#flowSheet .rate button{border:0;background:transparent;font-size:32px;line-height:1;color:#d9d2c3;padding:0 2px}#flowSheet .rate button.on{color:#f2b33d}#flowSheet .rate small{margin-left:8px;color:var(--soft)}
+.memc{background:#fff;border-radius:6px;padding:12px 12px 16px;box-shadow:0 12px 26px -16px rgba(30,60,80,.55);transform:rotate(-1deg);margin:12px 4px}
+.memc .mp{display:grid;gap:6px;grid-template-columns:2fr 1fr}.memc .mp.n1{grid-template-columns:1fr}.memc .mp img{width:100%;height:100%;object-fit:cover;border-radius:3px;display:block}
+.memc .mp .big{aspect-ratio:1;grid-row:span 2}.memc .mp.n1 .big{aspect-ratio:4/3}.memc .mp .sm{aspect-ratio:1}
+.memc .mph{aspect-ratio:4/3;border-radius:3px;display:grid;place-content:center}
+.memc h4{margin:12px 0 4px;font-size:19px}.memc .mm{font-size:14px;color:var(--soft);line-height:1.6}.memc .st{color:#f2b33d;letter-spacing:2px}
+.memc .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.memc .tg span{font-size:13px;background:#f3efe6;border-radius:999px;padding:3px 10px}
+.memc p{margin:10px 0 0;white-space:pre-wrap;line-height:1.6}
+.pol .pm{font-size:12px;color:var(--soft);margin-top:2px}.pol .pm .st{color:#f2b33d}
+`;
+document.head.appendChild(css);
+for (const id of ['dlgAdv', 'dlgFlow']) {
+  const d = document.createElement('div'); d.className = 'dlg'; d.id = id; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+  d.innerHTML = `<div class="sheet" id="${id === 'dlgAdv' ? 'advSheet' : 'flowSheet'}"></div>`;
+  document.body.appendChild(d);
+}
+const adv = document.getElementById('dlgAdv'), flow = document.getElementById('dlgFlow');
+adv.addEventListener('click', e => { if (e.target === adv) adv.classList.remove('on'); });
+flow.addEventListener('click', e => { if (e.target === flow) closeFlow(true); });
+
+// ---- 推進選單 ----
+var openAdv; openAdv = window.openAdv = function (i) {
+  const l = L(), x = t();
+  let h = `<div class="advt">${esc(i.t)}</div><div class="advn">${esc(f(x.now, { s: l['st' + i.s] }))}</div>`;
+  if (i.s === 3) {
+    h += `<button class="ab main" data-v="mem">${esc(x.viewMem)}</button><button class="ab" data-v="undo">${esc(x.undo)}</button>`;
+  } else {
+    h += `<button class="ab main" data-v="done">${esc(i.draft ? x.fCont : x.iDid)}</button>`;
+    for (let s = i.s + 1; s < 3; s++) h += `<button class="ab" data-v="s${s}">${esc(f(x.moveTo, { s: l['st' + s] }))}</button>`;
+    h += `<button class="ab" data-v="mem">${esc(x.openD)}</button>`;
+  }
+  h += `<button class="ab sub" data-v="x">${esc(x.cancel)}</button>`;
+  const sh = document.getElementById('advSheet'); sh.innerHTML = h;
+  sh.onclick = e => {
+    const b = e.target.closest('[data-v]'); if (!b) return; const v = b.dataset.v;
+    adv.classList.remove('on');
+    if (v === 'done') openDone(i);
+    else if (v === 'mem') openDetail(i.id);
+    else if (v === 'undo') undoDone(i);
+    else if (v[0] === 's') setStatus(i, +v.slice(1));
+  };
+  adv.classList.add('on');
+};
+function undoDone(i) { i.s = 2; i.sd[2] = i.sd[2] || today(); delete i.sd[3]; touch(); save(); render(); toast(t().undone); }
+window.undoDone = undoDone;
+
+// ---- 完成紀錄 ----
+let fd = null;
+openDone = function (i) {
+  const src = i.draft || (i.s === 3 ? i : null) || {};
+  fd = {
+    id: i.id, step: 1, edit: i.s === 3 && !i.draft,
+    date: src.date || (i.s === 3 ? i.sd[3] : '') || today(),
+    place: src.place || '', with: [...(src.with || [])], photos: i.draft ? [...(i.draft.photos || [])] : photosOf(i),
+    rate: src.rate || 0, tags: [...(src.tags || [])], note: src.note || ''
+  };
+  drawFlow(); flow.classList.add('on');
+};
+function keepInputs() {
+  const q = s => document.querySelector('#flowSheet ' + s);
+  if (q('#fDate')) fd.date = q('#fDate').value || fd.date;
+  if (q('#fPlace')) fd.place = q('#fPlace').value.trim();
+  if (q('#fWithO')) { const o = q('#fWithO').value.trim(); fd.with = fd.with.filter(w => t().ws.includes(w) || TX.zh.ws.includes(w)); if (o) fd.with.push(o); }
+  if (q('#fNote')) fd.note = q('#fNote').value.trim();
+}
+function stars(n) { return '★'.repeat(n) + '☆'.repeat(5 - n); }
+function memCard(i, d) {
+  const l = L(), x = t(), ph = d.photos;
+  const pics = ph.length ? `<div class="mp${ph.length === 1 ? ' n1' : ''}"><img class="big" src="${esc(ph[0])}" alt="">${ph.slice(1).map(p => `<img class="sm" src="${esc(p)}" alt="">`).join('')}</div>`
+    : `<div class="mph" style="background:${cc(i.c)}"><img src="cats/${i.c}.webp" alt="" style="width:72px;height:72px;border-radius:14px"></div>`;
+  const meta = [d.date, d.place].filter(Boolean).join(' · ');
+  const who = d.with.length ? f(x.withW, { w: d.with.join('、') }) : '';
+  return `<div class="memc">${pics}<h4>${esc(i.t)}</h4><div class="mm">${esc(meta)}${who ? '<br>' + esc(who) : ''}${d.rate ? `<br><span class="st">${stars(d.rate)}</span> ${esc(x.rateN[d.rate])}` : ''}</div>${d.tags.length ? `<div class="tg">${d.tags.map(g => `<span>${esc(g)}</span>`).join('')}</div>` : ''}${d.note ? `<p>${esc(d.note)}</p>` : ''}</div>`;
+}
+function drawFlow() {
+  const i = st.items.find(x => x.id === fd.id); if (!i) return;
+  const x = t(), s = fd.step;
+  let b = `<div class="fh"><small>${esc(f(x.step, { n: s }))}</small><button class="fx" id="fClose" aria-label="close">✕</button></div><div class="pd">${[1, 2, 3].map(k => `<i class="${k <= s ? 'on' : ''}"></i>`).join('')}</div>`;
+  if (s === 1) {
+    const other = fd.with.filter(w => !x.ws.includes(w)).join('、');
+    b += `<div class="ft">${esc(x.f1)}</div><div style="font-size:15px;color:var(--soft)">${esc(i.t)}</div>
+    <label for="fDate">${esc(x.fDate)}</label><input id="fDate" type="date" value="${esc(fd.date)}">
+    <label for="fPlace">${esc(x.fPlace)}</label><input id="fPlace" type="text" maxlength="40" placeholder="${esc(x.fPlacePh)}" value="${esc(fd.place)}">
+    <label>${esc(x.fWith)}</label><div class="cs" id="fWith">${x.ws.map(w => `<button type="button" class="${fd.with.includes(w) ? 'on' : ''}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+    <input id="fWithO" type="text" maxlength="30" placeholder="${esc(x.fWithPh)}" value="${esc(other)}" style="margin-top:8px">
+    <label>${esc(x.fPhotos)}</label><div class="ph3">${[0, 1, 2].map(k => fd.photos[k] ? `<div class="p"><img src="${esc(fd.photos[k])}" alt=""><button type="button" data-rm="${k}" aria-label="remove">✕</button></div>` : (k === fd.photos.length ? `<label class="p" style="margin:0;cursor:pointer">${esc(x.fAdd)}<input type="file" accept="image/*" id="fPh" hidden></label>` : `<div class="p" style="opacity:.4"></div>`)).join('')}</div>`;
+  }
+  if (s === 2) {
+    b += `<div class="ft">${esc(x.f2)}</div>
+    <label>${esc(x.fRate)}</label><div class="rate" id="fRate">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="${n <= fd.rate ? 'on' : ''}" data-r="${n}">★</button>`).join('')}<small>${esc(x.rateN[fd.rate] || '')}</small></div>
+    <label>${esc(x.fTags)}</label><div class="cs" id="fTags">${x.tags.map(g => `<button type="button" class="${fd.tags.includes(g) ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+    <label for="fNote">${esc(x.fNote)}</label><textarea id="fNote" maxlength="500" placeholder="${esc(x.fNotePh)}">${esc(fd.note)}</textarea>`;
+  }
+  if (s === 3) b += `<div class="ft">${esc(x.f3)}</div>${memCard(i, fd)}<p class="hint">${esc(x.hint3)}</p>`;
+  b += `<div class="btns">${s > 1 ? `<button type="button" class="btn ghost" id="fBack">${esc(x.fBack)}</button>` : ''}${fd.edit ? '' : `<button type="button" class="btn ghost" id="fDraft">${esc(x.fDraft)}</button>`}<button type="button" class="btn" id="fNext">${esc(s < 3 ? x.fNext : (fd.edit ? x.fSaveEdit : x.fConfirm))}</button></div>`;
+  const sh = document.getElementById('flowSheet'); sh.innerHTML = b; sh.scrollTop = 0;
+  const q = s => sh.querySelector(s);
+  q('#fClose').onclick = () => closeFlow(true);
+  if (q('#fDraft')) q('#fDraft').onclick = () => closeFlow(true);
+  if (q('#fBack')) q('#fBack').onclick = () => { keepInputs(); fd.step--; drawFlow(); };
+  q('#fNext').onclick = () => { keepInputs(); if (fd.step < 3) { fd.step++; drawFlow(); } else confirmDone(); };
+  if (q('#fWith')) q('#fWith').onclick = e => { const w = e.target.closest('[data-w]'); if (!w) return; keepInputs(); const v = w.dataset.w; fd.with = fd.with.includes(v) ? fd.with.filter(z => z !== v) : [...fd.with, v]; drawFlow(); };
+  if (q('#fTags')) q('#fTags').onclick = e => { const g = e.target.closest('[data-g]'); if (!g) return; keepInputs(); const v = g.dataset.g; fd.tags = fd.tags.includes(v) ? fd.tags.filter(z => z !== v) : [...fd.tags, v]; drawFlow(); };
+  if (q('#fRate')) q('#fRate').onclick = e => { const r = e.target.closest('[data-r]'); if (!r) return; keepInputs(); fd.rate = fd.rate === +r.dataset.r ? 0 : +r.dataset.r; drawFlow(); };
+  sh.querySelectorAll('[data-rm]').forEach(bt => bt.onclick = () => { keepInputs(); fd.photos.splice(+bt.dataset.rm, 1); drawFlow(); });
+  if (q('#fPh')) q('#fPh').onchange = e => {
+    const file = e.target.files[0]; if (!file) return; keepInputs();
+    const img = new Image();
+    img.onload = () => { const m = 1000, k = Math.min(1, m / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); fd.photos.push(c.toDataURL('image/jpeg', .82)); URL.revokeObjectURL(img.src); drawFlow(); };
+    img.src = URL.createObjectURL(file);
+  };
+}
+function hasContent() { return fd.place || fd.with.length || fd.photos.length || fd.rate || fd.tags.length || fd.note; }
+function closeFlow(keep) {
+  if (fd && keep) {
+    keepInputs();
+    const i = st.items.find(x => x.id === fd.id);
+    if (i && !fd.edit && hasContent()) {
+      i.draft = { date: fd.date, place: fd.place, with: fd.with, photos: fd.photos, rate: fd.rate, tags: fd.tags, note: fd.note };
+      if (i.s < 2) { i.s = 2; i.sd[2] = i.sd[2] || today(); }
+      touch(); save(); render(); toast(t().drafted);
+    }
+  }
+  flow.classList.remove('on'); fd = null;
+}
+function confirmDone() {
+  const i = st.items.find(x => x.id === fd.id); if (!i) return;
+  const wasEdit = fd.edit;
+  i.s = 3; i.year = false; i.sd[3] = fd.date || today();
+  i.ms.forEach(m => { if (!m.d) { m.d = 1; m.dd = i.sd[3]; } });
+  i.place = fd.place; i.with = fd.with; i.rate = fd.rate; i.tags = fd.tags; i.note = fd.note;
+  SLOTS.forEach((s, k) => { if (fd.photos[k]) i[s] = fd.photos[k]; else delete i[s]; });
+  delete i.draft;
+  touch(); save(); checkBadges(); render();
+  flow.classList.remove('on'); fd = null;
+  if (wasEdit) { toast(t().saved); return; }
+  burst();
+  setTimeout(() => { try { makeCard(i); } catch (e) {} }, 900);
+}
+
+// ---- 詳情頁：完成的願望顯示回憶卡＋取消完成／編輯；有草稿顯示繼續 ----
+const _rd = renderDetail;
+renderDetail = function () {
+  _rd();
+  const i = st.items.find(x => x.id === curId); if (!i) return;
+  const box = document.getElementById('detail'), x = t();
+  const btns = box.querySelector('.btns');
+  if (i.s === 3) {
+    box.querySelectorAll('.dimg').forEach(e => e.remove());
+    [...box.children].forEach(e => { if (e.tagName === 'P' && e.style.whiteSpace === 'pre-wrap') e.remove(); });
+    const d = { date: i.sd[3], place: i.place || '', with: i.with || [], photos: photosOf(i), rate: i.rate || 0, tags: i.tags || [], note: i.note || '' };
+    const w = document.createElement('div'); w.innerHTML = memCard(i, d); btns.before(w.firstChild);
+    const e1 = document.createElement('button'); e1.className = 'btn ghost'; e1.textContent = x.fEdit; e1.onclick = () => openDone(i);
+    const e2 = document.createElement('button'); e2.className = 'btn ghost'; e2.textContent = x.undo; e2.onclick = () => undoDone(i);
+    btns.insertBefore(e2, btns.lastElementChild); btns.insertBefore(e1, btns.lastElementChild);
+  } else if (i.draft) {
+    const nx = btns.querySelector('[data-st="3"]');
+    const c = document.createElement('button'); c.className = 'btn'; c.textContent = x.fCont; c.onclick = () => openDone(i);
+    if (nx) nx.replaceWith(c); else btns.appendChild(c);
+  }
+};
+
+// ---- 回憶牆：加上地點與評分 ----
+const _rw = renderWall;
+renderWall = function () {
+  _rw();
+  document.querySelectorAll('#wall .pol[data-open]').forEach(el => {
+    const i = st.items.find(x => x.id === el.dataset.open); if (!i) return;
+    const bits = [i.place ? esc(i.place) : '', i.rate ? `<span class="st">${stars(i.rate)}</span>` : ''].filter(Boolean);
+    if (!bits.length) return;
+    const m = document.createElement('div'); m.className = 'pm'; m.innerHTML = bits.join(' · ');
+    const d = el.querySelector('.d'); if (d) d.after(m);
+  });
+};
+})();
+
+window.BL={get st(){return st},set st(v){st=v},save,render,L,toast,esc,CATS,TPLS,newItem,show,openTpl,applyLang,renderHero,renderMe,checkBadges,IDEAS,openAdv,openDone,openDetail};
 }
 </script>
 <style>

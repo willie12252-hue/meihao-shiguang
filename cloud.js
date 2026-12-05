@@ -25,7 +25,9 @@ let sync = { known: {}, prof: '' }; // known: id -> hash 已上傳的版本
 try { const s = JSON.parse(localStorage.getItem(SYNC_KEY)); if (s) sync = Object.assign(sync, s); } catch (e) {}
 const keepSync = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch (e) {} };
 const hash = o => { const s = JSON.stringify(o); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return String(h); };
-const clean = i => { const o = { ...i }; delete o.img; return o; };
+const SLOTS = ['img', 'img2', 'img3'];
+const sig = d => d.length + ':' + d.slice(-40);
+const clean = i => { const o = { ...i }; SLOTS.forEach(s => delete o[s]); if (o.draft) { o.draft = { ...o.draft }; delete o.draft.photos; } return o; };
 
 // ---- 登入面板 ----
 const css = document.createElement('style');
@@ -135,19 +137,25 @@ async function logout() {
 document.querySelector('#loginBtn').onclick = () => { dlg.classList.add('on'); paint(); };
 
 // ---- 照片 ----
-async function upPhoto(i) {
-  if (!i.img || !i.img.startsWith('data:')) return;
-  const blob = await (await fetch(i.img)).blob();
-  const path = `${user.id}/${i.id}.jpg`;
-  const { error } = await sb.storage.from(BUCKET).upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
-  if (error) throw error;
-  i.imgPath = path; i.imgAt = Date.now();
+// 每個願望最多 3 張：img / img2 / img3，對應 imgPath / img2Path / img3Path
+async function upPhotos(i) {
+  for (const [k, s] of SLOTS.entries()) {
+    const v = i[s], P = s + 'Path';
+    if (!v) { if (i[P]) { delete i[P]; delete i[s + 'Sig']; } continue; }
+    if (!v.startsWith('data:') || i[s + 'Sig'] === sig(v)) continue;
+    const blob = await (await fetch(v)).blob();
+    const path = `${user.id}/${i.id}${k ? '_' + (k + 1) : ''}.jpg`;
+    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+    if (error) throw error;
+    i[P] = path; i[s + 'Sig'] = sig(v); i[s + 'At'] = Date.now();
+  }
 }
 async function downPhotos(list) {
-  const need = list.filter(i => i.imgPath && (!i.img || !i.img.startsWith('data:')));
+  const need = [];
+  for (const i of list) for (const s of SLOTS) if (i[s + 'Path'] && (!i[s] || !i[s].startsWith('data:'))) need.push([i, s]);
   if (!need.length) return;
-  const { data } = await sb.storage.from(BUCKET).createSignedUrls(need.map(i => i.imgPath), 60 * 60 * 24 * 7);
-  (data || []).forEach((d, k) => { if (d.signedUrl) need[k].img = d.signedUrl; });
+  const { data } = await sb.storage.from(BUCKET).createSignedUrls(need.map(([i, s]) => i[s + 'Path']), 60 * 60 * 24 * 7);
+  (data || []).forEach((d, k) => { if (d.signedUrl) need[k][0][need[k][1]] = d.signedUrl; });
 }
 
 // ---- 上傳（本機 → 雲端）----
@@ -159,7 +167,7 @@ async function push() {
     const now = new Date().toISOString(), rows = [], ids = new Set();
     for (const i of st.items) {
       ids.add(i.id);
-      if (i.img && i.img.startsWith('data:') && !i.imgPath) await upPhoto(i);
+      await upPhotos(i);
       const d = clean(i), h = hash(d);
       if (sync.known[i.id] !== h) rows.push({ id: i.id, user_id: user.id, data: d, deleted: false, updated_at: now, _h: h });
     }
@@ -199,8 +207,10 @@ async function pull(first) {
     if (r.deleted) { if (loc && sync.known[r.id] !== undefined) map.delete(r.id); delete sync.known[r.id]; continue; }
     const h = hash(r.data);
     if (!loc || sync.known[r.id] === hash(clean(loc))) { // 本機沒改過 → 用雲端
-      const img = loc && loc.imgPath === r.data.imgPath ? loc.img : undefined;
-      map.set(r.id, img ? { ...r.data, img } : { ...r.data });
+      const o = { ...r.data };
+      if (loc) SLOTS.forEach(s => { if (loc[s] && loc[s + 'Path'] === r.data[s + 'Path']) o[s] = loc[s]; });
+      if (loc && loc.draft && o.draft && loc.draft.photos) o.draft.photos = loc.draft.photos;
+      map.set(r.id, o);
     }
     sync.known[r.id] = h;
   }
