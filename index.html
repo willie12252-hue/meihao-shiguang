@@ -147,6 +147,7 @@ h3.sec a{font-size:14px;color:var(--skyd);cursor:pointer}
 </style>
 <section class="view" id="v-ideas">
   <h2 data-t="tIdeas">靈感庫</h2>
+  <img class="ihero" src="art/ideas_hero.webp" alt="">
   <h3 class="sec" style="margin-top:4px"><span data-t="tpl">主題清單</span></h3>
   <div class="tplpick"><select id="tplSel" aria-label="theme"></select></div>
   <div id="tplCard"></div>
@@ -965,6 +966,7 @@ window.BL={get st(){return st},set st(v){st=v},save,render,L,toast,esc,CATS,TPLS
 .cic.big{width:38%;height:auto;border-radius:22%}
 .ccat{display:inline-flex;align-items:center}
 .yr em img{display:block}
+.ihero{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:20px;margin:4px 0 6px}
 .tplpick select{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 40px 12px 14px;font-size:16px;font-family:inherit;color:var(--ink);appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--skyd) 50%),linear-gradient(135deg,var(--skyd) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
 .tcard{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;width:100%;aspect-ratio:16/10;margin-top:10px;border:0;border-radius:20px;padding:16px;background-size:cover;background-position:center;color:#fff;text-align:left;text-shadow:0 1px 3px rgba(0,0,0,.35);animation:up .3s}.tcard b{font-size:20px}.tcard small{font-size:14px;margin-top:4px;opacity:.95}
 .tc.art{background-size:cover;background-position:center;text-shadow:0 1px 3px rgba(0,0,0,.35)}
