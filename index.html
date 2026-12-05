@@ -275,7 +275,7 @@ h3.sec a{font-size:14px;color:var(--skyd);cursor:pointer}
 <div class="dlg" id="dlgEdit" role="dialog" aria-modal="true"><form class="sheet" id="editForm">
   <h3 id="editTitle">寫下新願望</h3>
   <label for="fTitle" data-t="fTitle">我想要…</label><input id="fTitle" required maxlength="80">
-  <details id="fMore"><summary data-t="fMore">更多設定（分類、日期、優先度…）</summary>
+  <details id="fMore" open><summary data-t="fMore">更多設定（分類、日期、優先度…）</summary>
   <div class="two">
     <div><label for="fCat" data-t="fCat">分類</label><select id="fCat"></select></div>
     <div><label for="fDue" data-t="fDue">預計完成日期</label><input id="fDue" type="date"></div>
@@ -640,7 +640,7 @@ else if(a==='del'){if(delArm===id){st.items=st.items.filter(x=>x.id!==id);delArm
 else if(a==='share')makeCard(i)});
 
 function openEdit(i){editing=i||null;const l=L();$('#editTitle').textContent=i?l.edit:l.add.replace('＋ ','');
-$('#fTitle').value=i?.t||'';$('#fCat').value=i?.c||(catF!=='all'?catF:'travel');$('#fPrio').value=i?.p||2;$('#fDue').value=i?.due||'';$('#fMore').open=!!i;$('#fBudget').value=i?.b||'';$('#fWhy').value=i?.why||'';open('#dlgEdit');setTimeout(()=>$('#fTitle').focus(),60)}
+$('#fTitle').value=i?.t||'';$('#fCat').value=i?.c||(catF!=='all'?catF:'travel');$('#fPrio').value=i?.p||2;$('#fDue').value=i?.due||'';$('#fMore').open=true;$('#fBudget').value=i?.b||'';$('#fWhy').value=i?.why||'';open('#dlgEdit');setTimeout(()=>$('#fTitle').focus(),60)}
 $('#addBtn').onclick=()=>openEdit();
 const newItem=(t,c)=>({id:'i'+Date.now()+Math.random().toString(36).slice(2,6),t,c,p:2,age:0,b:0,why:'',year:false,s:0,sd:{0:today()},ms:[]});
 $('#editForm').addEventListener('submit',e=>{e.preventDefault();const v={t:$('#fTitle').value.trim(),c:$('#fCat').value,p:+$('#fPrio').value,due:$('#fDue').value||'',b:+$('#fBudget').value||0,why:$('#fWhy').value.trim()};if(!v.t)return;
