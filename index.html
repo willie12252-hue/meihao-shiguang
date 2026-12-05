@@ -222,6 +222,9 @@ h3.sec a{font-size:14px;color:var(--skyd);cursor:pointer}
 .btn{border:0;border-radius:14px;padding:10px 20px;background:var(--skyd);color:#fff;font-weight:700}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.red{background:transparent;color:#d0605e;border:1px solid var(--line);margin-right:auto}
+#dlgEdit{z-index:25}
+.duep{margin:12px auto 0;width:max-content;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:15px;color:var(--ink)}.duep.set{display:block;color:var(--soft);border-style:dashed}.duep.over{color:#d0605e;border-color:#f0c6c2}
+.meta .due.over{color:#d0605e;font-weight:700}
 .preview{margin-top:8px;max-width:100%;border-radius:10px;display:none}
 .card-img{width:100%;border-radius:12px;display:block;box-shadow:0 10px 24px -14px rgba(0,0,0,.5)}
 .hint{font-size:14px;color:var(--soft);margin:8px 0 0}
@@ -272,6 +275,7 @@ h3.sec a{font-size:14px;color:var(--skyd);cursor:pointer}
     <div><label for="fAge" data-t="fAge">幾歲前完成</label><input id="fAge" type="number" min="1" max="120" inputmode="numeric"></div>
     <div><label for="fBudget" data-t="fBudget">大約預算</label><input id="fBudget" type="number" min="0" inputmode="numeric"></div>
   </div>
+  <label for="fDue" data-t="fDue">預計完成日期</label><input id="fDue" type="date">
   <label for="fWhy" data-t="fWhy">為什麼想做？</label><textarea id="fWhy" maxlength="300"></textarea>
   <div class="btns"><button type="button" class="btn ghost" data-close data-t="cancel">取消</button><button class="btn" data-t="save">儲存</button></div>
 </form></div>
@@ -494,6 +498,10 @@ en:{stPct:'Done',shareIG:'Share to IG / FB',heroT:'Things to do before I die',st
 ja:{stPct:'達成率',shareIG:'IG／FBにシェア',heroT:'死ぬまでにやりたいこと',start:'はじめる',tagline:'やりたいことを書いて、ひとつずつ叶えて、思い出を残そう。',guest:'ゲストモード：この端末に保存',login:'ログイン',tList:'リスト',tIdeas:'アイデア',tWall:'思い出',yearTop:'今年叶えたい3つ',a2hsT:'ホーム画面に追加',a2hsSub:'アプリのようにワンタップで開けます。',gotIt:'OK',ios:['Safari でこのページを開く','「共有」<span class="ico">⬆︎</span> をタップ','「ホーム画面に追加」→「追加」'],android:['Chrome でこのページを開く','右上の「⋮」をタップ','「ホーム画面に追加」を選ぶ']},
 ko:{stPct:'완료율',shareIG:'IG／FB에 공유',heroT:'죽기 전에 꼭 하고 싶은 일',start:'시작하기',tagline:'하고 싶은 일을 적고, 하나씩 이루고, 추억을 남겨요.',guest:'게스트 모드: 이 기기에 저장',login:'로그인',tList:'리스트',tIdeas:'아이디어',tWall:'추억',yearTop:'올해 꼭 할 3가지',a2hsT:'홈 화면에 추가',a2hsSub:'앱처럼 한 번에 열 수 있어요.',gotIt:'확인',ios:['Safari에서 이 페이지 열기','"공유" <span class="ico">⬆︎</span> 누르기','"홈 화면에 추가" → "추가"'],android:['Chrome에서 이 페이지 열기','오른쪽 위 "⋮" 누르기','"홈 화면에 추가" 선택']}};
 for(const k in X){Object.assign(T[k],X[k],X3[k]);T[k].appName='美好蒔光 Bucket List'}
+const XD={zh:{dueSet:'設定預計完成日期',fDue:'預計完成日期',detailDue:'預計完成',dueLeft:'還有 {n} 天',dueToday:'就是今天',dueOver:'已超過 {n} 天'},en:{dueSet:'Set a target date',fDue:'Target date',detailDue:'Target date',dueLeft:'{n} days to go',dueToday:'Today',dueOver:'{n} days overdue'},ja:{dueSet:'達成予定日を決める',fDue:'達成予定日',detailDue:'達成予定日',dueLeft:'あと {n} 日',dueToday:'今日',dueOver:'{n} 日過ぎています'},ko:{dueSet:'완료 예정일 정하기',fDue:'완료 예정일',detailDue:'완료 예정일',dueLeft:'{n}일 남음',dueToday:'오늘',dueOver:'{n}일 지남'}};
+for(const k in XD)Object.assign(T[k],XD[k]);
+const dueDays=i=>Math.round((Date.UTC(...i.due.split('-').map((v,k)=>k===1?v-1:+v))-Date.UTC(...today().split('-').map((v,k)=>k===1?v-1:+v)))/864e5);
+const dueTxt=i=>{const n=dueDays(i),l=L();return n>0?f(l.dueLeft,{n}):n===0?l.dueToday:f(l.dueOver,{n:-n})};
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -545,7 +553,7 @@ $('#hero').innerHTML=h}
 
 function itemHTML(i){const l=L(),dn=i.ms.filter(m=>m.d).length;
 return `<li class="it s${i.s}" data-open="${esc(i.id)}"><span class="tp" style="background:${cc(i.c)}"></span><button class="ck" data-a="ck" data-id="${esc(i.id)}" aria-label="${esc(i.t)}">${i.s===3?'✓':''}</button>
-<h4>${esc(i.t)}</h4><div class="meta"><span class="stag" style="background:var(--s${i.s})">${esc(l['st'+i.s])}</span><span class="ccat"><img class="cic sm" src="cats/${i.c}.webp" alt="">${esc(l.cat[i.c])}</span>${i.age?`<span>${esc(f(l.before,{n:i.age}))}</span>`:''}${i.year&&i.s<3?'<span style="color:#d79a1e">★</span>':''}${i.s===3?`<span>✓ ${esc(i.sd[3]||'')}</span>`:''}</div>
+<h4>${esc(i.t)}</h4><div class="meta"><span class="stag" style="background:var(--s${i.s})">${esc(l['st'+i.s])}</span><span class="ccat"><img class="cic sm" src="cats/${i.c}.webp" alt="">${esc(l.cat[i.c])}</span>${i.age?`<span>${esc(f(l.before,{n:i.age}))}</span>`:''}${i.due&&i.s<3?`<span class="due${dueDays(i)<0?' over':''}">📅 ${esc(i.due.slice(5).replace('-','/'))}</span>`:''}${i.year&&i.s<3?'<span style="color:#d79a1e">★</span>':''}${i.s===3?`<span>✓ ${esc(i.sd[3]||'')}</span>`:''}</div>
 ${i.ms.length?`<div class="mbar"><i><b style="width:${dn/i.ms.length*100}%"></b></i>${dn}/${i.ms.length}</div>`:''}</li>`}
 
 function render(){const l=L(),its=st.items,d=its.filter(isDone).length,t=its.length,p=t?Math.round(d/t*100):0;
@@ -585,7 +593,7 @@ function renderDetail(){const l=L(),i=st.items.find(x=>x.id===curId);if(!i){curI
 const dn=i.ms.filter(m=>m.d).length;
 $('#detail').innerHTML=`<div class="dtop"><button class="back" data-close aria-label="back">‹</button><span class="dcat" style="color:${cc(i.c)}">${esc(l.cat[i.c])}</span><span style="width:40px"></span></div><div class="dt"><span>${esc(i.t)}</span></div><div class="dban" style="background-image:url(${i.img?esc(i.img):'banners/'+i.c+'.webp'})"></div>${i.why?`<p class="why2">${esc(i.why)}</p>`:''}
 <div class="steps"><span class="ln" style="width:${i.s*25}%"></span>${[0,1,2,3].map(s=>`<button class="stp${s<=i.s?' on':''}${s===i.s?' cur':''}" data-st="${s}"><i class="si${s}">${SICON[s]}</i>${esc(l['st'+s])}<small>${esc((i.sd[s]||'').slice(5).replace('-','.'))}</small></button>`).join('')}</div>
-<div class="rows"><div class="rw"><span>${esc(l.detailPrio)}</span><span>${esc(l['p'+i.p])}</span></div>${i.age?`<div class="rw"><span>${esc(l.detailAge)}</span><span>${esc(f(l.before,{n:i.age}))}</span></div>`:''}${i.b?`<div class="rw"><span>${esc(l.detailBudget)}</span><span>${Number(i.b).toLocaleString()}</span></div>`:''}</div>
+${i.due?`<div class="duep${i.s<3&&dueDays(i)<0?' over':''}">📅 ${esc(l.detailDue)} ${esc(i.due)}${i.s<3?` · ${esc(dueTxt(i))}`:''}</div>`:(i.s<3?`<button class="duep set" data-a="edit" data-id="${esc(i.id)}">📅 ${esc(l.dueSet)}</button>`:'')}<div class="rows"><div class="rw"><span>${esc(l.detailPrio)}</span><span>${esc(l['p'+i.p])}</span></div>${i.age?`<div class="rw"><span>${esc(l.detailAge)}</span><span>${esc(f(l.before,{n:i.age}))}</span></div>`:''}${i.b?`<div class="rw"><span>${esc(l.detailBudget)}</span><span>${Number(i.b).toLocaleString()}</span></div>`:''}</div>
 <div class="msh"><span class="spk">${esc(l.ms)}</span><small>${i.ms.length?`${dn} / ${i.ms.length}`:''}</small></div>
 ${i.ms.length?`<div class="mbar" style="margin-top:4px"><i style="max-width:none"><b style="width:${dn/i.ms.length*100}%;background:var(--gold)"></b></i></div>`:''}
 <ul class="msl">${i.ms.map((m,k)=>`<li class="${m.d?'dn':''}"><button class="c" data-ms="${k}">${m.d?'✓':''}</button><div class="mt"><span>${esc(m.t)}</span><i><b style="width:${m.d?100:0}%"></b></i></div><small>${m.d?'100%':'0%'}</small><button class="x" data-msdel="${k}" aria-label="delete">✕</button></li>`).join('')}</ul>
@@ -616,10 +624,10 @@ else if(a==='del'){if(delArm===id){st.items=st.items.filter(x=>x.id!==id);delArm
 else if(a==='share')makeCard(i)});
 
 function openEdit(i){editing=i||null;const l=L();$('#editTitle').textContent=i?l.edit:l.add.replace('＋ ','');
-$('#fTitle').value=i?.t||'';$('#fCat').value=i?.c||(catF!=='all'?catF:'travel');$('#fPrio').value=i?.p||2;$('#fAge').value=i?.age||'';$('#fBudget').value=i?.b||'';$('#fWhy').value=i?.why||'';open('#dlgEdit');setTimeout(()=>$('#fTitle').focus(),60)}
+$('#fTitle').value=i?.t||'';$('#fCat').value=i?.c||(catF!=='all'?catF:'travel');$('#fPrio').value=i?.p||2;$('#fAge').value=i?.age||'';$('#fDue').value=i?.due||'';$('#fBudget').value=i?.b||'';$('#fWhy').value=i?.why||'';open('#dlgEdit');setTimeout(()=>$('#fTitle').focus(),60)}
 $('#addBtn').onclick=()=>openEdit();
 const newItem=(t,c)=>({id:'i'+Date.now()+Math.random().toString(36).slice(2,6),t,c,p:2,age:0,b:0,why:'',year:false,s:0,sd:{0:today()},ms:[]});
-$('#editForm').addEventListener('submit',e=>{e.preventDefault();const v={t:$('#fTitle').value.trim(),c:$('#fCat').value,p:+$('#fPrio').value,age:+$('#fAge').value||0,b:+$('#fBudget').value||0,why:$('#fWhy').value.trim()};if(!v.t)return;
+$('#editForm').addEventListener('submit',e=>{e.preventDefault();const v={t:$('#fTitle').value.trim(),c:$('#fCat').value,p:+$('#fPrio').value,age:+$('#fAge').value||0,due:$('#fDue').value||'',b:+$('#fBudget').value||0,why:$('#fWhy').value.trim()};if(!v.t)return;
 if(editing)Object.assign(editing,v);else st.items.unshift(Object.assign(newItem(v.t,v.c),v));touch();save();closeD(e.target);checkBadges();render()});
 
 function openDone(i){doneId=i.id;photo=null;$('#doneName').textContent=i.t;$('#dDate').value=today();$('#dNote').value=i.note||'';$('#dPhoto').value='';$('#dPrev').style.display='none';open('#dlgDone');burst()}
