@@ -11,7 +11,7 @@
 <style>
 /* VOICE: 輕盈、溫柔、像一張晴天的明信片
    IDEA: 一本放在草地上的手帳，願望像紙飛機往天空飛
-   PICTURE: 直式水彩封面＝開場；首頁是天空裡的人生倒數
+   PICTURE: 直式水彩封面＝開場；首頁是天空裡的「已經走過幾天」
    COLOUR and TYPE: 天空藍 #6db4fb、嫩綠 #9cbf5a、米白 #fbf8f0、粉紅點綴；霞鶩文楷
    LAYOUT: 手機 App：封面 → 單欄內容＋底部五分頁，桌機置中成手機寬 */
 :root{color-scheme:light;--bg:#f5f7ef;--card:#ffffff;--ink:#21474c;--soft:#6c8a8c;--line:#dde9df;--skyd:#1fa9ae;--grass:#93c240;--gold:#1fa9ae;
@@ -185,7 +185,6 @@ h3.sec a{font-size:14px;color:var(--skyd);cursor:pointer}
   <div class="card form rows2">
     <div class="fr"><label for="nick" data-t="nick">暱稱</label><input id="nick" maxlength="20" data-tp="nickPh"></div>
     <div class="fr"><label for="bday" data-t="bday">生日</label><input id="bday" type="date"></div>
-    <div class="fr"><label for="life" data-t="life">想活到幾歲</label><select id="life"></select></div>
     <div class="fr"><label for="lang" data-t="lang">語言</label><select id="lang"><option value="zh">繁體中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option></select></div>
   </div>
   <button class="wide" id="shareAllBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span data-t="shareAll">分享整份清單</span></button>
@@ -468,13 +467,13 @@ career:'出版一本自己的書|Publish my own book;開一間自己的店|Open 
 
 // ===== v3 additional strings =====
 const X3={
-zh:{tHome:'首頁',tMe:'我的',st0:'想望',st1:'規劃',st2:'進行中',st3:'完成',stAll:'全部狀態',ms:'里程碑',msAdd:'新增一個小步驟',msPh:'例如：考到開放水域證照',next:'推進到「{s}」',changeSt:'更改狀態',detailCat:'分類',detailPrio:'優先度',detailAge:'目標',detailBudget:'預算',daysLeft:'你還有',days:'天',daysLived:'你已經走過',lifeTo:'以活到 {n} 歲計算',lifeNone:'未設定想活到幾歲',setBday:'設定生日，看看還有多少天',me:'個人設定',nick:'暱稱',nickPh:'想在分享圖上顯示的名字',bday:'生日',life:'想活到幾歲',lifeOpt:'不設定',lang:'語言',badges:'成就徽章',badgeGot:'解鎖新徽章！',locked:'尚未解鎖',shareAll:'分享整份清單',shareAllT:'我的美好蒔光清單',listOf:'{n}的美好蒔光清單',tpl:'主題清單',tplAdd:'全部加入（{n} 項）',tplAdded:'已加入 {n} 項',recent:'最近寫下',seeAll:'看全部',wishes:'個願望',stats:'人生進度',inProg:'進行中',
+zh:{tHome:'首頁',tMe:'我的',st0:'想望',st1:'規劃',st2:'進行中',st3:'完成',stAll:'全部狀態',ms:'里程碑',msAdd:'新增一個小步驟',msPh:'例如：考到開放水域證照',next:'推進到「{s}」',changeSt:'更改狀態',detailCat:'分類',detailPrio:'優先度',detailAge:'目標',detailBudget:'預算',daysLeft:'你還有',days:'天',daysLived:'你已經走過',lifeTo:'以活到 {n} 歲計算',lifeNone:'每一天，都值得好好過',setBday:'設定生日，看看你走過多少美好的日子',me:'個人設定',nick:'暱稱',nickPh:'想在分享圖上顯示的名字',bday:'生日',life:'想活到幾歲',lifeOpt:'不設定',lang:'語言',badges:'成就徽章',badgeGot:'解鎖新徽章！',locked:'尚未解鎖',shareAll:'分享整份清單',shareAllT:'我的美好蒔光清單',listOf:'{n}的美好蒔光清單',tpl:'主題清單',tplAdd:'全部加入（{n} 項）',tplAdded:'已加入 {n} 項',recent:'最近寫下',seeAll:'看全部',wishes:'個願望',stats:'人生進度',inProg:'進行中',
 bd:['寫下第一個願望','第一個完成','完成 5 件','完成 10 件','完成 20 件','回憶收藏家（5 張照片）','多彩人生（完成 4 種分類）','旅人（完成 3 個旅行）','家的溫度（完成 3 個家人朋友）']},
-en:{tHome:'Home',tMe:'Me',st0:'Wish',st1:'Planned',st2:'Doing',st3:'Done',stAll:'All',ms:'Milestones',msAdd:'Add a small step',msPh:'e.g. Get Open Water certified',next:'Move to "{s}"',changeSt:'Change status',detailCat:'Category',detailPrio:'Priority',detailAge:'Target',detailBudget:'Budget',daysLeft:'You still have',days:'days',daysLived:'You have lived',lifeTo:'Counting to age {n}',lifeNone:'No target age set',setBday:'Set your birthday to see your days',me:'Settings',nick:'Nickname',nickPh:'Name shown on share images',bday:'Birthday',life:'Live to age',lifeOpt:'Not set',lang:'Language',badges:'Badges',badgeGot:'New badge unlocked!',locked:'Locked',shareAll:'Share whole list',shareAllT:'My bucket list',listOf:"{n}'s bucket list",tpl:'Theme lists',tplAdd:'Add all ({n})',tplAdded:'Added {n}',recent:'Recently added',seeAll:'See all',wishes:'wishes',stats:'Progress',inProg:'In progress',
+en:{tHome:'Home',tMe:'Me',st0:'Wish',st1:'Planned',st2:'Doing',st3:'Done',stAll:'All',ms:'Milestones',msAdd:'Add a small step',msPh:'e.g. Get Open Water certified',next:'Move to "{s}"',changeSt:'Change status',detailCat:'Category',detailPrio:'Priority',detailAge:'Target',detailBudget:'Budget',daysLeft:'You still have',days:'days',daysLived:'You have lived',lifeTo:'Counting to age {n}',lifeNone:'Every day is worth living well',setBday:'Set your birthday to see the good days you have lived',me:'Settings',nick:'Nickname',nickPh:'Name shown on share images',bday:'Birthday',life:'Live to age',lifeOpt:'Not set',lang:'Language',badges:'Badges',badgeGot:'New badge unlocked!',locked:'Locked',shareAll:'Share whole list',shareAllT:'My bucket list',listOf:"{n}'s bucket list",tpl:'Theme lists',tplAdd:'Add all ({n})',tplAdded:'Added {n}',recent:'Recently added',seeAll:'See all',wishes:'wishes',stats:'Progress',inProg:'In progress',
 bd:['First wish written','First wish done','5 done','10 done','20 done','Memory keeper (5 photos)','Colorful life (4 categories)','Traveler (3 trips)','Warm home (3 family)']},
-ja:{tHome:'ホーム',tMe:'マイ',st0:'やりたい',st1:'計画中',st2:'進行中',st3:'達成',stAll:'すべて',ms:'マイルストーン',msAdd:'小さなステップを追加',msPh:'例：オープンウォーター取得',next:'「{s}」へ進める',changeSt:'状態を変更',detailCat:'カテゴリ',detailPrio:'優先度',detailAge:'目標',detailBudget:'予算',daysLeft:'残りの日数',days:'日',daysLived:'これまで生きた日数',lifeTo:'{n}歳まで生きる場合',lifeNone:'目標年齢は未設定',setBday:'誕生日を設定して日数を見る',me:'設定',nick:'ニックネーム',nickPh:'シェア画像に表示する名前',bday:'誕生日',life:'何歳まで生きたい',lifeOpt:'設定しない',lang:'言語',badges:'バッジ',badgeGot:'新しいバッジを獲得！',locked:'未獲得',shareAll:'リスト全体をシェア',shareAllT:'わたしのリスト',listOf:'{n}のやりたいことリスト',tpl:'テーマリスト',tplAdd:'すべて追加（{n}件）',tplAdded:'{n}件追加しました',recent:'最近書いたもの',seeAll:'すべて',wishes:'件',stats:'進み具合',inProg:'進行中',
+ja:{tHome:'ホーム',tMe:'マイ',st0:'やりたい',st1:'計画中',st2:'進行中',st3:'達成',stAll:'すべて',ms:'マイルストーン',msAdd:'小さなステップを追加',msPh:'例：オープンウォーター取得',next:'「{s}」へ進める',changeSt:'状態を変更',detailCat:'カテゴリ',detailPrio:'優先度',detailAge:'目標',detailBudget:'予算',daysLeft:'残りの日数',days:'日',daysLived:'これまで生きた日数',lifeTo:'{n}歳まで生きる場合',lifeNone:'一日一日を、大切に。',setBday:'誕生日を設定して、過ごしてきた日数を見る',me:'設定',nick:'ニックネーム',nickPh:'シェア画像に表示する名前',bday:'誕生日',life:'何歳まで生きたい',lifeOpt:'設定しない',lang:'言語',badges:'バッジ',badgeGot:'新しいバッジを獲得！',locked:'未獲得',shareAll:'リスト全体をシェア',shareAllT:'わたしのリスト',listOf:'{n}のやりたいことリスト',tpl:'テーマリスト',tplAdd:'すべて追加（{n}件）',tplAdded:'{n}件追加しました',recent:'最近書いたもの',seeAll:'すべて',wishes:'件',stats:'進み具合',inProg:'進行中',
 bd:['最初の願いを書いた','初めての達成','5件達成','10件達成','20件達成','思い出コレクター（写真5枚）','カラフルな人生（4カテゴリ）','旅人（旅行3件）','家族のぬくもり（家族3件）']},
-ko:{tHome:'홈',tMe:'마이',st0:'하고 싶음',st1:'계획',st2:'진행 중',st3:'완료',stAll:'전체',ms:'마일스톤',msAdd:'작은 단계 추가',msPh:'예: 오픈워터 자격증',next:'"{s}"(으)로 진행',changeSt:'상태 변경',detailCat:'분류',detailPrio:'우선순위',detailAge:'목표',detailBudget:'예산',daysLeft:'남은 날',days:'일',daysLived:'지금까지 살아온 날',lifeTo:'{n}세까지 기준',lifeNone:'목표 나이 미설정',setBday:'생일을 설정하고 남은 날 보기',me:'설정',nick:'닉네임',nickPh:'공유 이미지에 표시할 이름',bday:'생일',life:'몇 살까지',lifeOpt:'설정 안 함',lang:'언어',badges:'배지',badgeGot:'새 배지 획득!',locked:'잠김',shareAll:'리스트 전체 공유',shareAllT:'나의 버킷리스트',listOf:'{n}의 버킷리스트',tpl:'테마 리스트',tplAdd:'모두 추가 ({n})',tplAdded:'{n}개 추가됨',recent:'최근 추가',seeAll:'전체',wishes:'개',stats:'진행 상황',inProg:'진행 중',
+ko:{tHome:'홈',tMe:'마이',st0:'하고 싶음',st1:'계획',st2:'진행 중',st3:'완료',stAll:'전체',ms:'마일스톤',msAdd:'작은 단계 추가',msPh:'예: 오픈워터 자격증',next:'"{s}"(으)로 진행',changeSt:'상태 변경',detailCat:'분류',detailPrio:'우선순위',detailAge:'목표',detailBudget:'예산',daysLeft:'남은 날',days:'일',daysLived:'지금까지 살아온 날',lifeTo:'{n}세까지 기준',lifeNone:'하루하루가 소중해요',setBday:'생일을 설정하고 살아온 날 보기',me:'설정',nick:'닉네임',nickPh:'공유 이미지에 표시할 이름',bday:'생일',life:'몇 살까지',lifeOpt:'설정 안 함',lang:'언어',badges:'배지',badgeGot:'새 배지 획득!',locked:'잠김',shareAll:'리스트 전체 공유',shareAllT:'나의 버킷리스트',listOf:'{n}의 버킷리스트',tpl:'테마 리스트',tplAdd:'모두 추가 ({n})',tplAdded:'{n}개 추가됨',recent:'최근 추가',seeAll:'전체',wishes:'개',stats:'진행 상황',inProg:'진행 중',
 bd:['첫 소원 작성','첫 완료','5개 완료','10개 완료','20개 완료','추억 수집가 (사진 5장)','다채로운 인생 (4개 분류)','여행자 (여행 3개)','따뜻한 집 (가족 3개)']}};
 
 // ===== theme templates (zh|en) =====
@@ -528,8 +527,8 @@ function applyLang(){const l=L();document.documentElement.lang={zh:'zh-Hant',en:
 $$('[data-t]').forEach(e=>{const v=l[e.dataset.t];if(typeof v==='string')e.textContent=v});$$('[data-tp]').forEach(e=>e.placeholder=l[e.dataset.tp]);
 $('#fCat').innerHTML=CATS.map(([c])=>`<option value="${c}">${esc(l.cat[c])}</option>`).join('');
 $('#fPrio').innerHTML=[3,2,1].map(p=>`<option value="${p}">${esc(l['p'+p])}</option>`).join('');
-$('#life').innerHTML=`<option value="0">${esc(l.lifeOpt)}</option>`+[60,65,70,75,80,85,90,95,100,110,120].map(n=>`<option value="${n}">${n}</option>`).join('');
-$('#lang').value=st.lang;$('#lang0').value=st.lang;$('#nick').value=st.nick;$('#bday').value=st.bday;$('#life').value=st.life||0;
+if($('#life'))$('#life').innerHTML=`<option value="0">${esc(l.lifeOpt)}</option>`+[60,65,70,75,80,85,90,95,100,110,120].map(n=>`<option value="${n}">${n}</option>`).join('');
+$('#lang').value=st.lang;$('#lang0').value=st.lang;$('#nick').value=st.nick;$('#bday').value=st.bday;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||!/android/i.test(navigator.userAgent);
 $('#a2hsSteps').innerHTML=(ios?l.ios:l.android).map(s=>`<li>${s}</li>`).join('');render()}
 
@@ -538,8 +537,7 @@ const dayMs=864e5;
 function dayNum(s){const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)/dayMs}
 function renderHero(){const l=L();let h;
 if(st.bday){const t=dayNum(today()),b=dayNum(st.bday);
- if(st.life){const[y,m,d]=st.bday.split('-').map(Number);const end=Date.UTC(y+Number(st.life),m-1,d)/dayMs;const left=Math.max(0,Math.round(end-t));h=`<div class="hl">${esc(l.daysLeft)} <b>${left.toLocaleString()}</b> ${esc(l.days)}</div><svg class="swash" viewBox="0 0 200 14"><path d="M4 10C60 2 140 2 196 8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg><div class="sub">${esc(f(l.lifeTo,{n:st.life}))}${st.nick?' · '+esc(st.nick):''}</div>`}
- else{h=`<div class="hl">${esc(l.daysLived)} <b>${Math.round(t-b).toLocaleString()}</b> ${esc(l.days)}</div><svg class="swash" viewBox="0 0 200 14"><path d="M4 10C60 2 140 2 196 8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg><div class="sub">${esc(l.lifeNone)}</div>`}}
+ {h=`<div class="hl">${esc(l.daysLived)} <b>${Math.round(t-b).toLocaleString()}</b> ${esc(l.days)}</div><svg class="swash" viewBox="0 0 200 14"><path d="M4 10C60 2 140 2 196 8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg><div class="sub">${esc(l.lifeNone)}${st.nick?' · '+esc(st.nick):''}</div>`}}
 else h=`<div class="hl" style="font-size:26px">${esc(l.heroT||l.tagline)}</div><button class="setb" data-go="me">${esc(l.setBday)}</button>`;
 $('#hero').innerHTML=h}
 
@@ -641,7 +639,7 @@ const setLang=v=>{st.lang=v;save();applyLang()};
 $('#lang').onchange=e=>setLang(e.target.value);$('#lang0').onchange=e=>setLang(e.target.value);
 $('#nick').oninput=e=>{st.nick=e.target.value.trim();save();renderHero();renderMe()};
 $('#bday').onchange=e=>{st.bday=e.target.value;save();renderHero()};
-$('#life').onchange=e=>{st.life=+e.target.value;save();renderHero()};
+
 $('#loginBtn').onclick=()=>toast(L().loginSoon);
 
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;

@@ -3,7 +3,7 @@
   const TX = {
     zh: { step: '{a} / {b}', next: '下一步', skip: '略過', back: '上一步', done: '完成', start: '開始使用',
       q1: '怎麼稱呼你？', h1: '會顯示在分享圖上，之後可以改。', p1: '例如：小美',
-      q2: '你的生日是？', h2: '用來算你已經走過、還有多少天。不想填可以略過。',
+      q2: '你的生日是？', h2: '用來算你已經走過多少美好的日子。不想填可以略過。',
       q3: '想活到幾歲？', h3: '首頁會顯示倒數天數。不設定就只顯示已經走過幾天。', none: '不設定', other: '自己填',
       q4: '寫下第一個願望', h4: '這輩子一定要做的一件事是什麼？', p4: '我想要…', cat: '分類', orTpl: '沒靈感？從主題清單挑',
       tips: [
@@ -17,7 +17,7 @@
       ] },
     en: { step: '{a} / {b}', next: 'Next', skip: 'Skip', back: 'Back', done: 'Done', start: 'Get started',
       q1: 'What should we call you?', h1: 'Shown on your share images. You can change it later.', p1: 'e.g. Amy',
-      q2: 'When is your birthday?', h2: 'Used to count the days you have lived and have left. You can skip this.',
+      q2: 'When is your birthday?', h2: 'Used to count the good days you have lived. You can skip this.',
       q3: 'Live to what age?', h3: 'Home shows a countdown. If not set, it shows the days you have lived.', none: 'Not set', other: 'Other',
       q4: 'Write your first wish', h4: 'What is one thing you must do in this life?', p4: 'I want to…', cat: 'Category', orTpl: 'Need ideas? Pick a theme list',
       tips: [
@@ -31,7 +31,7 @@
       ] },
     ja: { step: '{a} / {b}', next: '次へ', skip: 'スキップ', back: '戻る', done: '完了', start: 'はじめる',
       q1: 'なんと呼べばいい？', h1: 'シェア画像に表示されます。あとで変更できます。', p1: '例：ミキ',
-      q2: '誕生日は？', h2: '生きてきた日数・残りの日数を計算します。スキップもできます。',
+      q2: '誕生日は？', h2: 'これまで過ごしてきた日数を計算します。スキップもできます。',
       q3: '何歳まで生きたい？', h3: 'ホームにカウントダウンを表示します。', none: '設定しない', other: '自分で入力',
       q4: '最初のやりたいことを書こう', h4: '人生で絶対やりたいことは？', p4: 'やりたいこと…', cat: 'カテゴリ', orTpl: 'テーマリストから選ぶ',
       tips: [
@@ -45,7 +45,7 @@
       ] },
     ko: { step: '{a} / {b}', next: '다음', skip: '건너뛰기', back: '이전', done: '완료', start: '시작하기',
       q1: '어떻게 불러 드릴까요?', h1: '공유 이미지에 표시돼요. 나중에 바꿀 수 있어요.', p1: '예: 지민',
-      q2: '생일이 언제예요?', h2: '살아온 날과 남은 날을 계산해요. 건너뛰어도 돼요.',
+      q2: '생일이 언제예요?', h2: '지금까지 살아온 날을 계산해요. 건너뛰어도 돼요.',
       q3: '몇 살까지 살고 싶어요?', h3: '홈에 카운트다운이 표시돼요.', none: '설정 안 함', other: '직접 입력',
       q4: '첫 번째 버킷리스트', h4: '이번 생에 꼭 하고 싶은 일은?', p4: '하고 싶은 일…', cat: '분류', orTpl: '테마 리스트에서 고르기',
       tips: [
@@ -89,7 +89,7 @@
   const coach = document.createElement('div'); coach.id = 'coach'; coach.innerHTML = '<div class="hole"></div><div class="tip"></div>'; document.body.appendChild(coach);
 
   let step = 0, after = null, wish = { t: '', c: 'travel' }, goTpl = false;
-  const N = 4;
+  const N = 3;
   const dots = () => `<div class="dots">${Array.from({ length: N }, (_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div>`;
 
   function draw() {
@@ -97,16 +97,15 @@
     let body = '';
     if (step === 0) body = `<h2>${esc(x.q1)}</h2><p class="hint">${esc(x.h1)}</p><input id="oNick" maxlength="20" placeholder="${esc(x.p1)}" value="${esc(st.nick)}">`;
     if (step === 1) body = `<h2>${esc(x.q2)}</h2><p class="hint">${esc(x.h2)}</p><input id="oBday" type="date" value="${esc(st.bday)}">`;
-    if (step === 2) body = `<h2>${esc(x.q3)}</h2><p class="hint">${esc(x.h3)}</p><div class="chs" id="oLife">${[70, 80, 90, 100].map(n => `<button class="ch ${st.life === n ? 'on' : ''}" data-n="${n}">${n}</button>`).join('')}<button class="ch ${!st.life ? 'on' : ''}" data-n="0">${esc(x.none)}</button></div><div class="lbl">${esc(x.other)}</div><input id="oLifeN" type="number" inputmode="numeric" min="1" max="150" value="${st.life && ![70, 80, 90, 100].includes(st.life) ? st.life : ''}">`;
-    if (step === 3) body = `<h2>${esc(x.q4)}</h2><p class="hint">${esc(x.h4)}</p><input id="oWish" maxlength="60" placeholder="${esc(x.p4)}" value="${esc(wish.t)}"><div class="lbl">${esc(x.cat)}</div><div class="chs" id="oCat">${B().CATS.map(([c, ic]) => `<button class="ch ${wish.c === c ? 'on' : ''}" data-c="${c}"><img src="cats/${c}.webp" alt="" style="width:22px;height:22px;border-radius:6px;vertical-align:-6px;margin-right:4px">${esc(L.cat[c])}</button>`).join('')}</div><button class="tplk" id="oTpl">${esc(x.orTpl)}</button>`;
+    if (step === 2) body = `<h2>${esc(x.q4)}</h2><p class="hint">${esc(x.h4)}</p><input id="oWish" maxlength="60" placeholder="${esc(x.p4)}" value="${esc(wish.t)}"><div class="lbl">${esc(x.cat)}</div><div class="chs" id="oCat">${B().CATS.map(([c, ic]) => `<button class="ch ${wish.c === c ? 'on' : ''}" data-c="${c}"><img src="cats/${c}.webp" alt="" style="width:22px;height:22px;border-radius:6px;vertical-align:-6px;margin-right:4px">${esc(L.cat[c])}</button>`).join('')}</div><button class="tplk" id="oTpl">${esc(x.orTpl)}</button>`;
     const last = step === N - 1;
-    box.innerHTML = `<div class="art"><img src="art/onb_${['nick','bday','life','wish'][step]}.webp" alt=""></div><div class="bd">${dots()}${body}<div class="nav">${step ? `<button class="btn ghost" id="oBack">${esc(x.back)}</button>` : ''}${step === 1 || step === 3 ? `<button class="btn ghost" id="oSkip">${esc(x.skip)}</button>` : ''}<button class="btn" id="oNext">${esc(last ? x.start : x.next)}</button></div></div>`;
+    box.innerHTML = `<div class="art"><img src="art/onb_${['nick','bday','wish'][step]}.webp" alt=""></div><div class="bd">${dots()}${body}<div class="nav">${step ? `<button class="btn ghost" id="oBack">${esc(x.back)}</button>` : ''}${step === 1 || step === 2 ? `<button class="btn ghost" id="oSkip">${esc(x.skip)}</button>` : ''}<button class="btn" id="oNext">${esc(last ? x.start : x.next)}</button></div></div>`;
     const q = s => box.querySelector(s);
     if (q('#oLife')) q('#oLife').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; st.life = +b.dataset.n; q('#oLifeN').value = ''; draw(); };
     if (q('#oCat')) q('#oCat').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; wish.t = q('#oWish').value; wish.c = b.dataset.c; draw(); };
     if (q('#oTpl')) q('#oTpl').onclick = () => { goTpl = true; finish(); };
     if (q('#oBack')) q('#oBack').onclick = () => { keep(); step--; draw(); };
-    if (q('#oSkip')) q('#oSkip').onclick = () => { if (step === 3) { wish.t = ''; return finish(); } step++; draw(); };
+    if (q('#oSkip')) q('#oSkip').onclick = () => { if (step === 2) { wish.t = ''; return finish(); } step++; draw(); };
     q('#oNext').onclick = () => { keep(); if (last) return finish(); step++; draw(); };
     const inp = box.querySelector('input'); if (inp && inp.type !== 'date') setTimeout(() => inp.focus(), 250);
   }
