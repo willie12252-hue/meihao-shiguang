@@ -66,7 +66,7 @@
   css.textContent = `
 #onb{position:fixed;inset:0;max-width:480px;margin:0 auto;z-index:45;background:var(--bg);display:none;flex-direction:column;overflow:hidden}
 #onb.on{display:flex}
-#onb .art{height:30vh;min-height:170px;background:#28bcc2 url(cover.jpg) center 78%/cover no-repeat;flex:none;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+#onb .art{height:32vh;min-height:190px;flex:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;background:linear-gradient(#bfe9ea,var(--bg))}#onb .art img{width:min(46vw,190px);height:auto;border-radius:50%;box-shadow:0 10px 26px -10px rgba(20,80,90,.45);border:5px solid #fff;animation:up .4s}
 #onb .bd{flex:1;padding:6px 26px calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-direction:column;overflow:auto}
 #onb .dots{display:flex;gap:6px;margin-bottom:14px}#onb .dots i{height:6px;flex:1;border-radius:9px;background:var(--line)}#onb .dots i.on{background:var(--skyd)}
 #onb h2{font-size:26px;margin:0 0 6px}#onb .hint{margin:0 0 18px;color:var(--soft);font-size:15px}
@@ -98,9 +98,9 @@
     if (step === 0) body = `<h2>${esc(x.q1)}</h2><p class="hint">${esc(x.h1)}</p><input id="oNick" maxlength="20" placeholder="${esc(x.p1)}" value="${esc(st.nick)}">`;
     if (step === 1) body = `<h2>${esc(x.q2)}</h2><p class="hint">${esc(x.h2)}</p><input id="oBday" type="date" value="${esc(st.bday)}">`;
     if (step === 2) body = `<h2>${esc(x.q3)}</h2><p class="hint">${esc(x.h3)}</p><div class="chs" id="oLife">${[70, 80, 90, 100].map(n => `<button class="ch ${st.life === n ? 'on' : ''}" data-n="${n}">${n}</button>`).join('')}<button class="ch ${!st.life ? 'on' : ''}" data-n="0">${esc(x.none)}</button></div><div class="lbl">${esc(x.other)}</div><input id="oLifeN" type="number" inputmode="numeric" min="1" max="150" value="${st.life && ![70, 80, 90, 100].includes(st.life) ? st.life : ''}">`;
-    if (step === 3) body = `<h2>${esc(x.q4)}</h2><p class="hint">${esc(x.h4)}</p><input id="oWish" maxlength="60" placeholder="${esc(x.p4)}" value="${esc(wish.t)}"><div class="lbl">${esc(x.cat)}</div><div class="chs" id="oCat">${B().CATS.map(([c, ic]) => `<button class="ch ${wish.c === c ? 'on' : ''}" data-c="${c}">${ic} ${esc(L.cat[c])}</button>`).join('')}</div><button class="tplk" id="oTpl">${esc(x.orTpl)}</button>`;
+    if (step === 3) body = `<h2>${esc(x.q4)}</h2><p class="hint">${esc(x.h4)}</p><input id="oWish" maxlength="60" placeholder="${esc(x.p4)}" value="${esc(wish.t)}"><div class="lbl">${esc(x.cat)}</div><div class="chs" id="oCat">${B().CATS.map(([c, ic]) => `<button class="ch ${wish.c === c ? 'on' : ''}" data-c="${c}"><img src="cats/${c}.webp" alt="" style="width:22px;height:22px;border-radius:6px;vertical-align:-6px;margin-right:4px">${esc(L.cat[c])}</button>`).join('')}</div><button class="tplk" id="oTpl">${esc(x.orTpl)}</button>`;
     const last = step === N - 1;
-    box.innerHTML = `<div class="art"></div><div class="bd">${dots()}${body}<div class="nav">${step ? `<button class="btn ghost" id="oBack">${esc(x.back)}</button>` : ''}${step === 1 || step === 3 ? `<button class="btn ghost" id="oSkip">${esc(x.skip)}</button>` : ''}<button class="btn" id="oNext">${esc(last ? x.start : x.next)}</button></div></div>`;
+    box.innerHTML = `<div class="art"><img src="art/onb_${['nick','bday','life','wish'][step]}.webp" alt=""></div><div class="bd">${dots()}${body}<div class="nav">${step ? `<button class="btn ghost" id="oBack">${esc(x.back)}</button>` : ''}${step === 1 || step === 3 ? `<button class="btn ghost" id="oSkip">${esc(x.skip)}</button>` : ''}<button class="btn" id="oNext">${esc(last ? x.start : x.next)}</button></div></div>`;
     const q = s => box.querySelector(s);
     if (q('#oLife')) q('#oLife').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; st.life = +b.dataset.n; q('#oLifeN').value = ''; draw(); };
     if (q('#oCat')) q('#oCat').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; wish.t = q('#oWish').value; wish.c = b.dataset.c; draw(); };

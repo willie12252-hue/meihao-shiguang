@@ -545,7 +545,7 @@ $('#hero').innerHTML=h}
 
 function itemHTML(i){const l=L(),dn=i.ms.filter(m=>m.d).length;
 return `<li class="it s${i.s}" data-open="${esc(i.id)}"><span class="tp" style="background:${cc(i.c)}"></span><button class="ck" data-a="ck" data-id="${esc(i.id)}" aria-label="${esc(i.t)}">${i.s===3?'✓':''}</button>
-<h4>${esc(i.t)}</h4><div class="meta"><span class="stag" style="background:var(--s${i.s})">${esc(l['st'+i.s])}</span><span>${esc(l.cat[i.c])}</span>${i.age?`<span>${esc(f(l.before,{n:i.age}))}</span>`:''}${i.year&&i.s<3?'<span style="color:#d79a1e">★</span>':''}${i.s===3?`<span>✓ ${esc(i.sd[3]||'')}</span>`:''}</div>
+<h4>${esc(i.t)}</h4><div class="meta"><span class="stag" style="background:var(--s${i.s})">${esc(l['st'+i.s])}</span><span class="ccat"><img class="cic sm" src="cats/${i.c}.webp" alt="">${esc(l.cat[i.c])}</span>${i.age?`<span>${esc(f(l.before,{n:i.age}))}</span>`:''}${i.year&&i.s<3?'<span style="color:#d79a1e">★</span>':''}${i.s===3?`<span>✓ ${esc(i.sd[3]||'')}</span>`:''}</div>
 ${i.ms.length?`<div class="mbar"><i><b style="width:${dn/i.ms.length*100}%"></b></i>${dn}/${i.ms.length}</div>`:''}</li>`}
 
 function render(){const l=L(),its=st.items,d=its.filter(isDone).length,t=its.length,p=t?Math.round(d/t*100):0;
@@ -554,17 +554,17 @@ $('#pct').textContent=p+'%';$('#pctLabel').textContent=f(l.pctLabel,{d,t});$('#r
 $('#sbars').innerHTML=[0,1,2,3].map(s=>{const n=its.filter(i=>i.s===s).length;return `<button class="tile t${s}" data-stgo="${s}"><span class="ti">${SICON[s]}</span><span><b>${esc(l['st'+s])}</b><em>${n}</em></span></button>`}).join('');
 $('#sampleNote').style.display=st.sample?'':'none';
 const yr=its.filter(i=>i.year&&!isDone(i)).slice(0,3);
-$('#yearList').innerHTML=yr.length?yr.map(i=>`<div class="yr" data-open="${esc(i.id)}"><i></i><span>${esc(i.t)}</span><em style="color:${cc(i.c)}">${CATS.find(c=>c[0]===i.c)[1]}</em></div>`).join(''):`<div class="none">${esc(l.yearNone)}</div>`;
-$('#recent').innerHTML=its.filter(i=>!isDone(i)).slice(0,3).map(itemHTML).join('')||`<li class="empty">${esc(l.listEmpty)}</li>`;
+$('#yearList').innerHTML=yr.length?yr.map(i=>`<div class="yr" data-open="${esc(i.id)}"><i></i><span>${esc(i.t)}</span><em><img class="cic" src="cats/${i.c}.webp" alt=""></em></div>`).join(''):`<div class="none">${esc(l.yearNone)}</div>`;
+$('#recent').innerHTML=its.filter(i=>!isDone(i)).slice(0,3).map(itemHTML).join('')||`<li class="empty"><img class="emp" src="art/empty_list.webp" alt="">${esc(l.listEmpty)}</li>`;
 chips($('#stFilters'),[['all',l.stAll],['0',l.st0],['1',l.st1],['2',l.st2],['3',l.st3]],stF,c=>{stF=c;render()});
 chips($('#catFilters'),[['all',l.all]].concat(CATS.map(([c])=>[c,l.cat[c]])),catF,c=>{catF=c;render()});
 const list=its.filter(i=>(catF==='all'||i.c===catF)&&(stF==='all'||i.s===+stF)).sort((a,b)=>(a.s===3)-(b.s===3)||b.s-a.s||b.p-a.p);
-$('#items').innerHTML=list.length?list.map(itemHTML).join(''):`<li class="empty">${esc(l.listEmpty)}</li>`;
+$('#items').innerHTML=list.length?list.map(itemHTML).join(''):`<li class="empty"><img class="emp" src="art/empty_list.webp" alt="">${esc(l.listEmpty)}</li>`;
 renderIdeas();renderWall();renderMe();if(curId)renderDetail()}
 
 function renderIdeas(){const l=L(),q=$('#ideaSearch').value.trim().toLowerCase(),txt=i=>st.lang==='zh'?i.zh:i.en;
 const tc=['#28bcc2','#93c240','#ec8a74','#a99be0','#6aa6e0','#e5c443'];
-$('#tpls').innerHTML=TPLS.map((p,k)=>`<button class="tc" data-tpl="${k}" style="background:linear-gradient(160deg,${tc[k%6]},color-mix(in srgb,${tc[k%6]} 60%,#2d3e50))"><span class="ic">${p.ic}</span><span><b>${esc(st.lang==='zh'?p.zh:p.en)}</b><br><small>${p.it.split(';').length} ${esc(l.wishes)}</small></span></button>`).join('');
+$('#tpls').innerHTML=TPLS.map((p,k)=>`<button class="tc art" data-tpl="${k}" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(20,45,55,.72)),url(tpl/${p.k}.webp)"><span class="ic"></span><span><b>${esc(st.lang==='zh'?p.zh:p.en)}</b><br><small>${p.it.split(';').length} ${esc(l.wishes)}</small></span></button>`).join('');
 chips($('#ideaFilters'),[['all',l.all]].concat(CATS.map(([c])=>[c,l.cat[c]])),ideaF,c=>{ideaF=c;renderIdeas()});
 const have=new Set(st.items.map(i=>i.t));
 const arr=IDEAS.filter(i=>(ideaF==='all'||i.c===ideaF)&&(!q||(i.zh+i.en).toLowerCase().includes(q)));
@@ -572,9 +572,9 @@ $('#ideaCount').textContent=f(l.ideaCount,{n:arr.length});
 $('#ideaGrid').innerHTML=arr.map(i=>{const k=IDEAS.indexOf(i),g=have.has(txt(i));return `<button class="idea${g?' got':''}" data-k="${k}"><span class="dot" style="background:${cc(i.c)}"></span><span>${esc(txt(i))}</span><i>${g?'✓':'＋'}</i></button>`}).join('')}
 
 function renderWall(){const l=L(),d=st.items.filter(isDone).sort((a,b)=>(b.sd[3]||'').localeCompare(a.sd[3]||''));
-$('#wall').innerHTML=d.length?d.map(i=>`<figure class="pol" data-open="${esc(i.id)}"><span class="tp" style="background:${cc(i.c)}"></span>${i.img?`<img src="${esc(i.img)}" alt="">`:`<div class="ph" style="background:${cc(i.c)}">${CATS.find(c=>c[0]===i.c)[1]}</div>`}<h4>${esc(i.t)}</h4><div class="d">${esc(i.sd[3]||'')}</div>${i.note?`<p>${esc(i.note)}</p>`:''}</figure>`).join(''):`<p class="empty" style="grid-column:1/-1">${esc(l.wallEmpty)}</p>`}
+$('#wall').innerHTML=d.length?d.map(i=>`<figure class="pol" data-open="${esc(i.id)}"><span class="tp" style="background:${cc(i.c)}"></span>${i.img?`<img src="${esc(i.img)}" alt="">`:`<div class="ph" style="background:${cc(i.c)}"><img class="cic big" src="cats/${i.c}.webp" alt=""></div>`}<h4>${esc(i.t)}</h4><div class="d">${esc(i.sd[3]||'')}</div>${i.note?`<p>${esc(i.note)}</p>`:''}</figure>`).join(''):`<p class="empty" style="grid-column:1/-1"><img class="emp" src="art/empty_wall.webp" alt="">${esc(l.wallEmpty)}</p>`}
 
-function renderMe(){const l=L(),its=st.items;$('#avatar').textContent=(st.nick||'蒔').slice(0,1);$('#meName').textContent=st.nick||l.nickPh;$('#meSub').textContent=st.badges.length+' / '+BADGES.length+' '+l.badges;
+function renderMe(){const l=L(),its=st.items;if(window.BLAvatar)BLAvatar.paint();else $('#avatar').textContent=(st.nick||'蒔').slice(0,1);$('#meName').textContent=st.nick||l.nickPh;$('#meSub').textContent=st.badges.length+' / '+BADGES.length+' '+l.badges;
 $('#bcount').textContent=st.badges.length+' / '+BADGES.length;
 $('#badges').innerHTML=BADGES.map((_,k)=>{const on=st.badges.includes(k);return `<button class="bdg ${on?'on':'off'}" data-badge="${k}"><span class="im" style="background-image:url(${bImg(k)})"></span>${esc(l.bd[k])}</button>`}).join('');
 $('#bars').innerHTML=CATS.map(([c])=>{const a=its.filter(i=>i.c===c),dn=a.filter(isDone).length;return `<div class="sbar" style="grid-template-columns:6em minmax(0,1fr) 3em"><span>${esc(l.cat[c])}</span><i><b style="width:${a.length?dn/a.length*100:0}%;background:${cc(c)}"></b></i><em>${dn}/${a.length}</em></div>`}).join('')}
@@ -697,7 +697,23 @@ checkBadges(true);applyLang();document.body.dataset.v='home';
 window.BL={get st(){return st},set st(v){st=v},save,render,L,toast,esc,CATS,TPLS,newItem,show,openTpl,applyLang,renderHero,renderMe,checkBadges};
 }
 </script>
+<style>
+/* v6 插圖 */
+.cic{width:22px;height:22px;vertical-align:middle;border-radius:6px}
+.cic.sm{width:16px;height:16px;border-radius:4px;margin-right:4px;vertical-align:-3px}
+.cic.big{width:38%;height:auto;border-radius:22%}
+.ccat{display:inline-flex;align-items:center}
+.yr em img{display:block}
+.tc.art{background-size:cover;background-position:center;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.tc.art .ic{display:none}
+.tc.art{justify-content:flex-end}
+.empty .emp{display:block;width:150px;height:150px;margin:6px auto 10px;object-fit:contain}
+.empty{text-align:center}
+.avatar{background-size:cover!important;background-position:center!important;cursor:pointer;position:relative}
+.avatar .pen{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:#fff;color:#1a8f94;font-size:15px;display:grid;place-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2);text-shadow:none}
+</style>
 <script src="onboard.js"></script>
+<script src="art.js"></script>
 <script type="module" src="cloud.js"></script>
 </body>
 </html>

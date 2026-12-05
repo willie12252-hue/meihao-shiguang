@@ -118,7 +118,7 @@ async function push() {
       if (error) throw error;
       rows.forEach(r => { if (r.deleted) delete sync.known[r.id]; else sync.known[r.id] = r._h; });
     }
-    const prof = { id: user.id, nick: st.nick || null, bday: st.bday || null, life: st.life || null, lang: st.lang, badges: st.badges || [], updated_at: now };
+    const prof = { id: user.id, nick: st.nick || null, bday: st.bday || null, life: st.life || null, lang: st.lang, badges: st.badges || [], avatar: st.avatar || null, updated_at: now };
     const ph = hash({ ...prof, updated_at: 0 });
     if (ph !== sync.prof) {
       const { error } = await sb.from('bl_profiles').upsert(prof);
@@ -159,10 +159,11 @@ async function pull(first) {
     if (!st.bday && prof.bday) st.bday = prof.bday;
     if (!st.life && prof.life) st.life = prof.life;
     st.badges = [...new Set([...(st.badges || []), ...(prof.badges || [])])];
+    if (!st.avatar && prof.avatar) st.avatar = prof.avatar;
   }
   await downPhotos(st.items);
   keepSync(); _save();
-  try { refreshMe(); } catch (e) {}
+  try { refreshMe(); window.BLAvatar && BLAvatar.paint(); } catch (e) {}
   render();
 }
 function refreshMe() {
@@ -177,7 +178,7 @@ const _save = save;
 let lastH = '';
 const watch = () => {
   if (!user) return;
-  const h = hash({ i: st.items.map(clean), n: st.nick, b: st.bday, l: st.life, g: st.lang, x: st.badges, s: st.sample });
+  const h = hash({ a: st.avatar, i: st.items.map(clean), n: st.nick, b: st.bday, l: st.life, g: st.lang, x: st.badges, s: st.sample });
   if (h !== lastH) { lastH = h; later(); }
 };
 setInterval(watch, 2000);
