@@ -33,7 +33,9 @@ export async function onRequestGet({ request, env }) {
 
   // 3. 以 LINE 使用者編號做固定的帳號信箱（不寄信），沒有就建立
   const email = `line_${v.sub.toLowerCase()}@line.meihao-shiguang.app`;
-  const H = { apikey: env.SUPABASE_SERVICE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`, 'Content-Type': 'application/json' };
+  const K = env.SUPABASE_SERVICE_KEY;
+  const H = { apikey: K, 'Content-Type': 'application/json' };
+  if (!K.startsWith('sb_secret_')) H.Authorization = `Bearer ${K}`; // 舊版 service_role 金鑰才需要
   const meta = { full_name: v.name || 'LINE', avatar_url: v.picture || '', provider: 'line', line_email: v.email || '' };
   await fetch(`${SB}/auth/v1/admin/users`, {
     method: 'POST', headers: H,
