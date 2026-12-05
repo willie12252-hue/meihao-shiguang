@@ -57,14 +57,43 @@ function paint() {
   const name = user ? (user.user_metadata?.full_name || user.user_metadata?.name || user.email || '') : '';
   document.querySelector('#lgBody').innerHTML = user
     ? `<h3>${esc(t.me)}</h3><p id="lgWho">${esc(fm(t.who, { n: name }))}</p><p class="hint">${esc(t.synced)}</p><button class="lgbtn out" id="lgOut">${esc(t.out)}</button>`
-    : `<h3>${esc(t.title)}</h3><p class="hint">${esc(t.sub)}</p><button class="lgbtn" id="lgG">${G_ICON}${esc(t.google)}</button><button class="lgbtn line" id="lgL">${L_ICON}${esc(t.line)}</button>`;
+    : `<h3>${esc(t.title)}</h3><p class="hint">${esc(t.sub)}</p><div id="lgGis" style="display:flex;justify-content:center;min-height:44px;margin-top:10px"><button class="lgbtn" id="lgG" style="margin:0">${G_ICON}${esc(t.google)}</button></div><button class="lgbtn line" id="lgL">${L_ICON}${esc(t.line)}</button>`;
   const g = document.querySelector('#lgG'), l = document.querySelector('#lgL'), o = document.querySelector('#lgOut');
   if (g) g.onclick = google;
+  const gb = document.querySelector('#lgGis'); if (gb && dlg.classList.contains('on')) mountGoogle(gb);
   if (l) l.onclick = line;
   if (o) o.onclick = logout;
 }
 const inPreview = () => location.protocol !== 'https:' || /claude\.ai|claudeusercontent/.test(location.host);
 
+// Google 官方登入按鈕（畫面顯示 meihao-shiguang.pages.dev，不是 supabase 網址）
+const G_CLIENT = '743348212365-kinqm6i5ktgmlic05klci2d86hpicbqt.apps.googleusercontent.com';
+let gReady = null, gNonce = '';
+function loadGis() {
+  if (gReady) return gReady;
+  gReady = new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); });
+  return gReady;
+}
+async function sha256hex(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function mountGoogle(box) {
+  if (inPreview()) return;
+  try {
+    await loadGis();
+    gNonce = crypto.randomUUID() + crypto.randomUUID();
+    const hashed = await sha256hex(gNonce);
+    google.accounts.id.initialize({
+      client_id: G_CLIENT, nonce: hashed, ux_mode: 'popup', auto_select: false, use_fedcm_for_button: true,
+      callback: async r => {
+        const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token: r.credential, nonce: gNonce });
+        if (error) toast(error.message); else dlg.classList.remove('on');
+      }
+    });
+    box.innerHTML = '';
+    const w = Math.min(box.clientWidth || 320, 400);
+    google.accounts.id.renderButton(box, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: w, locale: { zh: 'zh-TW', en: 'en', ja: 'ja', ko: 'ko' }[st.lang] || 'zh-TW' });
+    box.dataset.gis = '1';
+  } catch (e) { console.warn('[bl] gis', e); }
+}
 async function google() {
   if (inPreview()) return toast(w().preview);
   const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
@@ -81,7 +110,7 @@ async function logout() {
   dlg.classList.remove('on'); paint(); toast(w().bye);
 }
 
-document.querySelector('#loginBtn').onclick = () => { paint(); dlg.classList.add('on'); };
+document.querySelector('#loginBtn').onclick = () => { dlg.classList.add('on'); paint(); };
 
 // ---- 照片 ----
 async function upPhoto(i) {

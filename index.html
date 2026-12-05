@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/png" href="/favicon-64.png"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="美好蒔光"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#28bcc2"><meta name="color-scheme" content="light">
+<script src="i18n_ideas.js"></script><meta name="theme-color" content="#28bcc2"><meta name="color-scheme" content="light">
 <title>美好蒔光 Bucket List</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
@@ -562,12 +562,12 @@ const list=its.filter(i=>(catF==='all'||i.c===catF)&&(stF==='all'||i.s===+stF)).
 $('#items').innerHTML=list.length?list.map(itemHTML).join(''):`<li class="empty"><img class="emp" src="art/empty_list.webp" alt="">${esc(l.listEmpty)}</li>`;
 renderIdeas();renderWall();renderMe();if(curId)renderDetail()}
 
-function renderIdeas(){const l=L(),q=$('#ideaSearch').value.trim().toLowerCase(),txt=i=>st.lang==='zh'?i.zh:i.en;
+function renderIdeas(){const l=L(),q=$('#ideaSearch').value.trim().toLowerCase(),txt=i=>BL_T(i.zh,i.en);
 const tc=['#28bcc2','#93c240','#ec8a74','#a99be0','#6aa6e0','#e5c443'];
-$('#tpls').innerHTML=TPLS.map((p,k)=>`<button class="tc art" data-tpl="${k}" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(20,45,55,.72)),url(tpl/${p.k}.webp)"><span class="ic"></span><span><b>${esc(st.lang==='zh'?p.zh:p.en)}</b><br><small>${p.it.split(';').length} ${esc(l.wishes)}</small></span></button>`).join('');
+$('#tpls').innerHTML=TPLS.map((p,k)=>`<button class="tc art" data-tpl="${k}" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(20,45,55,.72)),url(tpl/${p.k}.webp)"><span class="ic"></span><span><b>${esc(BL_T(p.zh,p.en))}</b><br><small>${p.it.split(';').length} ${esc(l.wishes)}</small></span></button>`).join('');
 chips($('#ideaFilters'),[['all',l.all]].concat(CATS.map(([c])=>[c,l.cat[c]])),ideaF,c=>{ideaF=c;renderIdeas()});
 const have=new Set(st.items.map(i=>i.t));
-const arr=IDEAS.filter(i=>(ideaF==='all'||i.c===ideaF)&&(!q||(i.zh+i.en).toLowerCase().includes(q)));
+const arr=IDEAS.filter(i=>(ideaF==='all'||i.c===ideaF)&&(!q||(i.zh+i.en+BL_T(i.zh,i.en)).toLowerCase().includes(q)));
 $('#ideaCount').textContent=f(l.ideaCount,{n:arr.length});
 $('#ideaGrid').innerHTML=arr.map(i=>{const k=IDEAS.indexOf(i),g=have.has(txt(i));return `<button class="idea${g?' got':''}" data-k="${k}"><span class="dot" style="background:${cc(i.c)}"></span><span>${esc(txt(i))}</span><i>${g?'✓':'＋'}</i></button>`}).join('')}
 
@@ -628,11 +628,11 @@ function finish(withMem){const i=st.items.find(x=>x.id===doneId);if(!i)return;i.
 $('#doneForm').addEventListener('submit',e=>{e.preventDefault();const i=finish(true);closeD(e.target);if(i)makeCard(i)});
 $('#laterBtn').addEventListener('click',()=>finish(false));
 
-$('#ideaGrid').addEventListener('click',e=>{const b=e.target.closest('.idea');if(!b||b.classList.contains('got'))return;const i=IDEAS[+b.dataset.k];st.items.unshift(newItem(st.lang==='zh'?i.zh:i.en,i.c));touch();save();checkBadges();toast(L().addedT);render()});
+$('#ideaGrid').addEventListener('click',e=>{const b=e.target.closest('.idea');if(!b||b.classList.contains('got'))return;const i=IDEAS[+b.dataset.k];st.items.unshift(newItem(BL_T(i.zh,i.en),i.c));touch();save();checkBadges();toast(L().addedT);render()});
 $('#ideaSearch').addEventListener('input',renderIdeas);
-function tplItems(p){return p.it.split(';').map(s=>{const[zh,en]=s.split('|');return st.lang==='zh'?zh:en})}
+function tplItems(p){return p.it.split(';').map(s=>{const[zh,en]=s.split('|');return BL_T(zh,en)})}
 function openTpl(k){const l=L(),p=TPLS[k],arr=tplItems(p),have=new Set(st.items.map(i=>i.t)),n=arr.filter(t=>!have.has(t)).length;
-$('#tplSheet').innerHTML=`<h3>${p.ic} ${esc(st.lang==='zh'?p.zh:p.en)}</h3><ol class="tpll">${arr.map(t=>`<li class="${have.has(t)?'got':''}">${esc(t)}${have.has(t)?' ✓':''}</li>`).join('')}</ol><div class="btns"><button class="btn ghost" data-close>${esc(l.cancel)}</button>${n?`<button class="btn" id="tplGo">${esc(f(l.tplAdd,{n}))}</button>`:''}</div>`;
+$('#tplSheet').innerHTML=`<h3>${p.ic} ${esc(BL_T(p.zh,p.en))}</h3><ol class="tpll">${arr.map(t=>`<li class="${have.has(t)?'got':''}">${esc(t)}${have.has(t)?' ✓':''}</li>`).join('')}</ol><div class="btns"><button class="btn ghost" data-close>${esc(l.cancel)}</button>${n?`<button class="btn" id="tplGo">${esc(f(l.tplAdd,{n}))}</button>`:''}</div>`;
 open('#dlgTpl');const go=$('#tplGo');if(go)go.onclick=()=>{arr.filter(t=>!have.has(t)).reverse().forEach(t=>st.items.unshift(newItem(t,p.c)));touch();save();checkBadges();closeD(go);toast(f(l.tplAdded,{n}));render()}}
 
 function show(v){view=v;document.body.dataset.v=v;$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$('#addBtn').style.display=(v==='home'||v==='list')?'':'none';scrollTo(0,0)}
