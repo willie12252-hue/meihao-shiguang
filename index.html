@@ -497,14 +497,10 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const KEY='bucketlist.v1';
-let st={lang:'zh',items:[],sample:true,a2hs:false,nick:'',bday:'',life:0,badges:[]};
+let st={lang:'zh',items:[],sample:false,a2hs:false,onb:false,nick:'',bday:'',life:0,badges:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign(st,s)}catch(e){}
-if(!st.items.length&&st.sample)st.items=[
-{id:'s1',t:'帶爸媽去日本看櫻花',c:'family',p:3,age:50,b:80000,why:'他們辛苦一輩子，還沒一起出國過。',year:true,s:1,sd:{0:'2026-10-01',1:'2026-11-20'},ms:[{t:'存好旅費',d:1,dd:'2026-11-20'},{t:'訂機票',d:0},{t:'排四天行程',d:0}]},
-{id:'s2',t:'看一次極光',c:'travel',p:2,age:55,b:150000,why:'',year:false,s:0,sd:{0:'2026-09-10'},ms:[]},
-{id:'s3',t:'考到潛水證照',c:'learn',p:2,age:0,b:20000,why:'想親眼看海龜。',year:true,s:2,sd:{0:'2026-08-01',1:'2026-09-01',2:'2026-09-04'},ms:[{t:'體驗潛水',d:1,dd:'2026-09-04'},{t:'開放水域 OW',d:1,dd:'2026-10-02'},{t:'進階開放水域 AOW',d:0},{t:'潛水長',d:0}]},
-{id:'s4',t:'登上玉山主峰',c:'challenge',p:3,age:0,b:5000,why:'',year:false,s:3,sd:{0:'2026-05-01',3:'2026-10-12'},dd:'2026-10-12',note:'凌晨兩點出發，看到日出那一刻全部值得。',ms:[]},
-{id:'s5',t:'出版一本自己的書',c:'career',p:2,age:60,b:0,why:'把這些年的故事寫下來。',year:true,s:0,sd:{0:'2026-11-01'},ms:[]}];
+// 舊版留下的範例清單：還沒動過就清掉
+if(st.sample){st.items=st.items.filter(i=>!/^s[1-5]$/.test(i.id));st.sample=false}
 // migrate v2 items
 st.items.forEach(i=>{if(i.s==null)i.s=i.done?3:0;if(!i.sd)i.sd={0:today()};if(i.done&&!i.sd[3])i.sd[3]=i.dd||today();if(!i.ms)i.ms=[];delete i.done});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));return true}catch(e){toast(L().saveFail);return false}};
@@ -648,7 +644,8 @@ $('#life').onchange=e=>{st.life=+e.target.value;save();renderHero()};
 $('#loginBtn').onclick=()=>toast(L().loginSoon);
 
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-$('#goBtn').onclick=()=>{$('#splash').classList.add('out');if(!st.a2hs&&!standalone){st.a2hs=true;save();setTimeout(()=>open('#dlgA2hs'),550)}};
+const showA2hs=()=>{if(!st.a2hs&&!standalone){st.a2hs=true;save();setTimeout(()=>open('#dlgA2hs'),400)}};
+$('#goBtn').onclick=()=>{$('#splash').classList.add('out');if(!st.onb&&window.BLOnb)window.BLOnb.start(showA2hs);else showA2hs()};
 
 // ===== share images =====
 let shareTxt='';const cover=new Image();cover.src='cover.jpg';
@@ -696,9 +693,10 @@ const ps=Array.from({length:110},()=>({x:innerWidth/2,y:innerHeight*.45,vx:(Math
 const step=()=>{g.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.33;p.vx*=.99;p.a+=.15;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()}if(++fr<110)requestAnimationFrame(step);else g.clearRect(0,0,cv.width,cv.height)};step()}
 
 checkBadges(true);applyLang();document.body.dataset.v='home';
-window.BL={get st(){return st},set st(v){st=v},save,render,L,toast,esc};
+window.BL={get st(){return st},set st(v){st=v},save,render,L,toast,esc,CATS,TPLS,newItem,show,openTpl,applyLang,renderHero,renderMe,checkBadges};
 }
 </script>
+<script src="onboard.js"></script>
 <script type="module" src="cloud.js"></script>
 </body>
 </html>
