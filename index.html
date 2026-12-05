@@ -100,6 +100,7 @@ h3.sec a{font-size:14px;color:var(--skyd);cursor:pointer}
   <div class="card prog"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="ring" cx="60" cy="60" r="50" fill="none" stroke="var(--grass)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .9s"/></svg><div><small data-t="stPct">完成率</small><b id="pct">0%</b></div></div><div class="tiles" id="sbars"></div></div><p class="cnt" id="pctLabel" style="text-align:center;margin:-6px 0 0"></p>
   <h3 class="sec"><span data-t="yearTop">今年想完成的 3 件事</span></h3>
   <div class="card year" id="yearList"></div>
+  <div id="dueBox"><h3 class="sec"><span data-t="dueTop">快到期的願望</span></h3><div class="card year" id="dueList"></div></div>
   <h3 class="sec"><span data-t="recent">最近寫下</span><a data-go="list" data-t="seeAll">看全部</a></h3>
   <ul class="items" id="recent"></ul>
   <p class="sample" id="sampleNote" data-t="sample">目前是範例內容，可以直接刪除或修改。</p>
@@ -125,6 +126,7 @@ h3.sec a{font-size:14px;color:var(--skyd);cursor:pointer}
   <h2 data-t="tList">清單</h2>
   <div class="chips" id="stFilters"></div>
   <div class="chips" id="catFilters"></div>
+  <div class="chips" id="sortFilters"></div>
   <ul class="items" id="items"></ul>
 </section>
 <button class="fab" id="addBtn" aria-label="add">＋</button>
@@ -171,6 +173,7 @@ h3.sec a{font-size:14px;color:var(--skyd);cursor:pointer}
 <style>
 .form label{display:block;font-size:14px;color:var(--soft);margin:10px 0 4px}
 .form input,.form select{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:16px}
+#fMore{margin-top:12px}#fMore summary{cursor:pointer;color:var(--skyd);font-size:15px;padding:6px 0;list-style:none}#fMore summary::-webkit-details-marker{display:none}#fMore summary::before{content:"＋ "}#fMore[open] summary::before{content:"－ "}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;text-align:center}
 .bdg{border:0;background:transparent;padding:0;font-size:12px;color:var(--soft);line-height:1.3}
@@ -223,6 +226,7 @@ h3.sec a{font-size:14px;color:var(--skyd);cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.red{background:transparent;color:#d0605e;border:1px solid var(--line);margin-right:auto}
 #dlgEdit{z-index:25}
+.dmeta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}.dmeta span{font-size:14px;color:var(--soft);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
 .duep{margin:12px auto 0;width:max-content;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:15px;color:var(--ink)}.duep.set{display:block;color:var(--soft);border-style:dashed}.duep.over{color:#d0605e;border-color:#f0c6c2}
 .meta .due.over{color:#d0605e;font-weight:700}
 .preview{margin-top:8px;max-width:100%;border-radius:10px;display:none}
@@ -269,14 +273,15 @@ h3.sec a{font-size:14px;color:var(--skyd);cursor:pointer}
 <div class="dlg" id="dlgEdit" role="dialog" aria-modal="true"><form class="sheet" id="editForm">
   <h3 id="editTitle">寫下新願望</h3>
   <label for="fTitle" data-t="fTitle">我想要…</label><input id="fTitle" required maxlength="80">
+  <details id="fMore"><summary data-t="fMore">更多設定（分類、日期、優先度…）</summary>
   <div class="two">
     <div><label for="fCat" data-t="fCat">分類</label><select id="fCat"></select></div>
+    <div><label for="fDue" data-t="fDue">預計完成日期</label><input id="fDue" type="date"></div>
     <div><label for="fPrio" data-t="fPrio">優先度</label><select id="fPrio"></select></div>
-    <div><label for="fAge" data-t="fAge">幾歲前完成</label><input id="fAge" type="number" min="1" max="120" inputmode="numeric"></div>
     <div><label for="fBudget" data-t="fBudget">大約預算</label><input id="fBudget" type="number" min="0" inputmode="numeric"></div>
   </div>
-  <label for="fDue" data-t="fDue">預計完成日期</label><input id="fDue" type="date">
   <label for="fWhy" data-t="fWhy">為什麼想做？</label><textarea id="fWhy" maxlength="300"></textarea>
+  </details>
   <div class="btns"><button type="button" class="btn ghost" data-close data-t="cancel">取消</button><button class="btn" data-t="save">儲存</button></div>
 </form></div>
 
@@ -498,7 +503,7 @@ en:{stPct:'Done',shareIG:'Share to IG / FB',heroT:'Things to do before I die',st
 ja:{stPct:'達成率',shareIG:'IG／FBにシェア',heroT:'死ぬまでにやりたいこと',start:'はじめる',tagline:'やりたいことを書いて、ひとつずつ叶えて、思い出を残そう。',guest:'ゲストモード：この端末に保存',login:'ログイン',tList:'リスト',tIdeas:'アイデア',tWall:'思い出',yearTop:'今年叶えたい3つ',a2hsT:'ホーム画面に追加',a2hsSub:'アプリのようにワンタップで開けます。',gotIt:'OK',ios:['Safari でこのページを開く','「共有」<span class="ico">⬆︎</span> をタップ','「ホーム画面に追加」→「追加」'],android:['Chrome でこのページを開く','右上の「⋮」をタップ','「ホーム画面に追加」を選ぶ']},
 ko:{stPct:'완료율',shareIG:'IG／FB에 공유',heroT:'죽기 전에 꼭 하고 싶은 일',start:'시작하기',tagline:'하고 싶은 일을 적고, 하나씩 이루고, 추억을 남겨요.',guest:'게스트 모드: 이 기기에 저장',login:'로그인',tList:'리스트',tIdeas:'아이디어',tWall:'추억',yearTop:'올해 꼭 할 3가지',a2hsT:'홈 화면에 추가',a2hsSub:'앱처럼 한 번에 열 수 있어요.',gotIt:'확인',ios:['Safari에서 이 페이지 열기','"공유" <span class="ico">⬆︎</span> 누르기','"홈 화면에 추가" → "추가"'],android:['Chrome에서 이 페이지 열기','오른쪽 위 "⋮" 누르기','"홈 화면에 추가" 선택']}};
 for(const k in X){Object.assign(T[k],X[k],X3[k]);T[k].appName='美好蒔光 Bucket List'}
-const XD={zh:{dueSet:'設定預計完成日期',fDue:'預計完成日期',detailDue:'預計完成',dueLeft:'還有 {n} 天',dueToday:'就是今天',dueOver:'已超過 {n} 天'},en:{dueSet:'Set a target date',fDue:'Target date',detailDue:'Target date',dueLeft:'{n} days to go',dueToday:'Today',dueOver:'{n} days overdue'},ja:{dueSet:'達成予定日を決める',fDue:'達成予定日',detailDue:'達成予定日',dueLeft:'あと {n} 日',dueToday:'今日',dueOver:'{n} 日過ぎています'},ko:{dueSet:'완료 예정일 정하기',fDue:'완료 예정일',detailDue:'완료 예정일',dueLeft:'{n}일 남음',dueToday:'오늘',dueOver:'{n}일 지남'}};
+const XD={zh:{fMore:'更多設定（分類、日期、優先度…）',dueTop:'快到期的願望',sortDef:'預設',sortDue:'預計日期',sortPrio:'優先度',shareAsk:'要把這份回憶做成圖卡分享嗎？',shareYes:'做成分享圖卡',shareNo:'之後再說',yearNone:'在願望上按「☆ 今年」或設定今年的預計完成日期，就會出現在這裡。',dueSet:'設定預計完成日期',fDue:'預計完成日期',detailDue:'預計完成',dueLeft:'還有 {n} 天',dueToday:'就是今天',dueOver:'已超過 {n} 天'},en:{fMore:'More options (category, date, priority…)',dueTop:'Coming up',sortDef:'Default',sortDue:'Target date',sortPrio:'Priority',shareAsk:'Make a share card for this memory?',shareYes:'Make share card',shareNo:'Maybe later',yearNone:'Tap "☆ This year" or set a target date this year to pin a wish here.',dueSet:'Set a target date',fDue:'Target date',detailDue:'Target date',dueLeft:'{n} days to go',dueToday:'Today',dueOver:'{n} days overdue'},ja:{fMore:'詳細設定（カテゴリ・日付・優先度…）',dueTop:'もうすぐ予定日',sortDef:'標準',sortDue:'予定日',sortPrio:'優先度',shareAsk:'この思い出をシェアカードにしますか？',shareYes:'シェアカードを作る',shareNo:'あとで',yearNone:'「☆ 今年」を押すか、今年の予定日を設定するとここに表示されます。',dueSet:'達成予定日を決める',fDue:'達成予定日',detailDue:'達成予定日',dueLeft:'あと {n} 日',dueToday:'今日',dueOver:'{n} 日過ぎています'},ko:{fMore:'더 보기 (분류·날짜·우선순위…)',dueTop:'곧 다가오는 소원',sortDef:'기본',sortDue:'예정일',sortPrio:'우선순위',shareAsk:'이 추억을 공유 카드로 만들까요?',shareYes:'공유 카드 만들기',shareNo:'나중에',yearNone:'"☆ 올해"를 누르거나 올해 예정일을 정하면 여기에 표시됩니다.',dueSet:'완료 예정일 정하기',fDue:'완료 예정일',detailDue:'완료 예정일',dueLeft:'{n}일 남음',dueToday:'오늘',dueOver:'{n}일 지남'}};
 for(const k in XD)Object.assign(T[k],XD[k]);
 const dueDays=i=>Math.round((Date.UTC(...i.due.split('-').map((v,k)=>k===1?v-1:+v))-Date.UTC(...today().split('-').map((v,k)=>k===1?v-1:+v)))/864e5);
 const dueTxt=i=>{const n=dueDays(i),l=L();return n>0?f(l.dueLeft,{n}):n===0?l.dueToday:f(l.dueOver,{n:-n})};
@@ -513,12 +518,28 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign(st,s)}ca
 if(st.sample){st.items=st.items.filter(i=>!/^s[1-5]$/.test(i.id));st.sample=false}
 // migrate v2 items
 st.items.forEach(i=>{if(i.s==null)i.s=i.done?3:0;if(!i.sd)i.sd={0:today()};if(i.done&&!i.sd[3])i.sd[3]=i.dd||today();if(!i.ms)i.ms=[];delete i.done});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));return true}catch(e){toast(L().saveFail);return false}};
+// 照片改存 IndexedDB（容量大），localStorage 只留 idb: 標記
+const IDB=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('bl-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const tx=(m,fn)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('p',m),q=fn(t.objectStore('p'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+return{ok:false,open:db,put:(k,v)=>tx('readwrite',o=>o.put(v,k)),get:k=>tx('readonly',o=>o.get(k))}})();
+const idbSig={},psig=v=>v.length+':'+v.slice(-40);
+const toIdb=(id,slot,v)=>{const k=id+':'+slot;if(idbSig[k]!==psig(v)){idbSig[k]=psig(v);IDB.put(k,v).catch(()=>{delete idbSig[k]})}return 'idb:'+k};
+const isPic=v=>typeof v==='string'&&v.startsWith('data:image');
+function stRepl(k,v){if(!IDB.ok||!this||!this.id)return v;
+ if((k==='img'||k==='img2'||k==='img3')&&isPic(v))return toIdb(this.id,k,v);
+ if(k==='draft'&&v&&Array.isArray(v.photos))return {...v,photos:v.photos.map((p,n)=>isPic(p)?toIdb(this.id,'d'+n,p):p)};
+ return v}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st,stRepl));return true}catch(e){toast(L().saveFail);return false}};
+IDB.open().then(async()=>{IDB.ok=true;let ch=0;
+ for(const i of st.items){for(const s of ['img','img2','img3']){const v=i[s];if(typeof v==='string'&&v.startsWith('idb:')){const d=await IDB.get(v.slice(4)).catch(()=>null);if(d){i[s]=d;idbSig[v.slice(4)]=psig(d);ch=1}else delete i[s]}}
+  if(i.draft&&Array.isArray(i.draft.photos))for(let n=0;n<i.draft.photos.length;n++){const v=i.draft.photos[n];if(typeof v==='string'&&v.startsWith('idb:')){const d=await IDB.get(v.slice(4)).catch(()=>null);if(d){i.draft.photos[n]=d;idbSig[v.slice(4)]=psig(d);ch=1}}}
+  i.draft&&Array.isArray(i.draft.photos)&&(i.draft.photos=i.draft.photos.filter(p=>!String(p).startsWith('idb:')))}
+ save();if(ch)render()}).catch(()=>{});
 const L=()=>T[st.lang]||T.zh;
 const f=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o[k]);
 const cc=c=>`var(--${c})`;
 const isDone=i=>i.s===3;
-let catF='all',stF='all',ideaF='all',editing=null,doneId=null,photo=null,curId=null,delArm=0,view='home';
+let sortF='def',catF='all',stF='all',ideaF='all',editing=null,doneId=null,photo=null,curId=null,delArm=0,view='home';
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
 function open(id){$(id).classList.add('on')}
@@ -553,7 +574,7 @@ $('#hero').innerHTML=h}
 
 function itemHTML(i){const l=L(),dn=i.ms.filter(m=>m.d).length;
 return `<li class="it s${i.s}" data-open="${esc(i.id)}"><span class="tp" style="background:${cc(i.c)}"></span><button class="ck" data-a="ck" data-id="${esc(i.id)}" aria-label="${esc(i.t)}">${i.s===3?'✓':''}</button>
-<h4>${esc(i.t)}</h4><div class="meta"><span class="stag" style="background:var(--s${i.s})">${esc(l['st'+i.s])}</span><span class="ccat"><img class="cic sm" src="cats/${i.c}.webp" alt="">${esc(l.cat[i.c])}</span>${i.age?`<span>${esc(f(l.before,{n:i.age}))}</span>`:''}${i.due&&i.s<3?`<span class="due${dueDays(i)<0?' over':''}">📅 ${esc(i.due.slice(5).replace('-','/'))}</span>`:''}${i.year&&i.s<3?'<span style="color:#d79a1e">★</span>':''}${i.s===3?`<span>✓ ${esc(i.sd[3]||'')}</span>`:''}</div>
+<h4>${esc(i.t)}</h4><div class="meta"><span class="stag" style="background:var(--s${i.s})">${esc(l['st'+i.s])}</span><span class="ccat"><img class="cic sm" src="cats/${i.c}.webp" alt="">${esc(l.cat[i.c])}</span>${i.due&&i.s<3?`<span class="due${dueDays(i)<0?' over':''}">📅 ${esc(i.due.slice(5).replace('-','/'))}</span>`:''}${i.year&&i.s<3?'<span style="color:#d79a1e">★</span>':''}${i.s===3?`<span>✓ ${esc(i.sd[3]||'')}</span>`:''}</div>
 ${i.ms.length?`<div class="mbar"><i><b style="width:${dn/i.ms.length*100}%"></b></i>${dn}/${i.ms.length}</div>`:''}</li>`}
 
 function render(){const l=L(),its=st.items,d=its.filter(isDone).length,t=its.length,p=t?Math.round(d/t*100):0;
@@ -561,12 +582,14 @@ renderHero();
 $('#pct').textContent=p+'%';$('#pctLabel').textContent=f(l.pctLabel,{d,t});$('#ring').style.strokeDashoffset=314-314*p/100;
 $('#sbars').innerHTML=[0,1,2,3].map(s=>{const n=its.filter(i=>i.s===s).length;return `<button class="tile t${s}" data-stgo="${s}"><span class="ti">${SICON[s]}</span><span><b>${esc(l['st'+s])}</b><em>${n}</em></span></button>`}).join('');
 $('#sampleNote').style.display=st.sample?'':'none';
-const yr=its.filter(i=>i.year&&!isDone(i)).slice(0,3);
+const Y=today().slice(0,4),yr=its.filter(i=>!isDone(i)&&(i.year||(i.due&&i.due.slice(0,4)===Y))).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).slice(0,3);
 $('#yearList').innerHTML=yr.length?yr.map(i=>`<div class="yr" data-open="${esc(i.id)}"><i></i><span>${esc(i.t)}</span><em><img class="cic" src="cats/${i.c}.webp" alt=""></em></div>`).join(''):`<div class="none">${esc(l.yearNone)}</div>`;
+const dl=its.filter(i=>!isDone(i)&&i.due&&dueDays(i)<=30).sort((a,b)=>a.due<b.due?-1:1).slice(0,3);$('#dueBox').style.display=dl.length?'':'none';$('#dueList').innerHTML=dl.map(i=>`<div class="yr" data-open="${esc(i.id)}"><i></i><span>${esc(i.t)}</span><em style="font-style:normal;font-size:13px;white-space:nowrap;color:${dueDays(i)<0?'#d0605e':'var(--soft)'}">${esc(dueTxt(i))}</em></div>`).join('');
 $('#recent').innerHTML=its.filter(i=>!isDone(i)).slice(0,3).map(itemHTML).join('')||`<li class="empty"><img class="emp" src="art/empty_list.webp" alt="">${esc(l.listEmpty)}</li>`;
 chips($('#stFilters'),[['all',l.stAll],['0',l.st0],['1',l.st1],['2',l.st2],['3',l.st3]],stF,c=>{stF=c;render()});
 chips($('#catFilters'),[['all',l.all]].concat(CATS.map(([c])=>[c,l.cat[c]])),catF,c=>{catF=c;render()});
-const list=its.filter(i=>(catF==='all'||i.c===catF)&&(stF==='all'||i.s===+stF)).sort((a,b)=>(a.s===3)-(b.s===3)||b.s-a.s||b.p-a.p);
+chips($('#sortFilters'),[['def','↕ '+l.sortDef],['due','📅 '+l.sortDue],['prio','★ '+l.sortPrio]],sortF,c=>{sortF=c;render()});
+const list=its.filter(i=>(catF==='all'||i.c===catF)&&(stF==='all'||i.s===+stF)).sort((a,b)=>(a.s===3)-(b.s===3)||(sortF==='due'?((a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:0):sortF==='prio'?b.p-a.p:(b.s-a.s||b.p-a.p)));
 $('#items').innerHTML=list.length?list.map(itemHTML).join(''):`<li class="empty"><img class="emp" src="art/empty_list.webp" alt="">${esc(l.listEmpty)}</li>`;
 renderIdeas();renderWall();renderMe();if(curId)renderDetail()}
 
@@ -593,7 +616,7 @@ function renderDetail(){const l=L(),i=st.items.find(x=>x.id===curId);if(!i){curI
 const dn=i.ms.filter(m=>m.d).length;
 $('#detail').innerHTML=`<div class="dtop"><button class="back" data-close aria-label="back">‹</button><span class="dcat" style="color:${cc(i.c)}">${esc(l.cat[i.c])}</span><span style="width:40px"></span></div><div class="dt"><span>${esc(i.t)}</span></div><div class="dban" style="background-image:url(${i.img?esc(i.img):'banners/'+i.c+'.webp'})"></div>${i.why?`<p class="why2">${esc(i.why)}</p>`:''}
 <div class="steps"><span class="ln" style="width:${i.s*25}%"></span>${[0,1,2,3].map(s=>`<button class="stp${s<=i.s?' on':''}${s===i.s?' cur':''}" data-st="${s}"><i class="si${s}">${SICON[s]}</i>${esc(l['st'+s])}<small>${esc((i.sd[s]||'').slice(5).replace('-','.'))}</small></button>`).join('')}</div>
-${i.due?`<div class="duep${i.s<3&&dueDays(i)<0?' over':''}">📅 ${esc(l.detailDue)} ${esc(i.due)}${i.s<3?` · ${esc(dueTxt(i))}`:''}</div>`:(i.s<3?`<button class="duep set" data-a="edit" data-id="${esc(i.id)}">📅 ${esc(l.dueSet)}</button>`:'')}<div class="rows"><div class="rw"><span>${esc(l.detailPrio)}</span><span>${esc(l['p'+i.p])}</span></div>${i.age?`<div class="rw"><span>${esc(l.detailAge)}</span><span>${esc(f(l.before,{n:i.age}))}</span></div>`:''}${i.b?`<div class="rw"><span>${esc(l.detailBudget)}</span><span>${Number(i.b).toLocaleString()}</span></div>`:''}</div>
+${i.due?`<div class="duep${i.s<3&&dueDays(i)<0?' over':''}">📅 ${esc(l.detailDue)} ${esc(i.due)}${i.s<3?` · ${esc(dueTxt(i))}`:''}</div>`:(i.s<3?`<button class="duep set" data-a="edit" data-id="${esc(i.id)}">📅 ${esc(l.dueSet)}</button>`:'')}<div class="dmeta"><span>${esc(l.detailPrio)}：${esc(l['p'+i.p])}</span>${i.b?`<span>${esc(l.detailBudget)}：${Number(i.b).toLocaleString()}</span>`:''}</div><div class="rows"><div class="rw"><span>${esc(l.detailPrio)}</span><span>${esc(l['p'+i.p])}</span></div>${i.age?`<div class="rw"><span>${esc(l.detailAge)}</span><span>${esc(f(l.before,{n:i.age}))}</span></div>`:''}${i.b?`<div class="rw"><span>${esc(l.detailBudget)}</span><span>${Number(i.b).toLocaleString()}</span></div>`:''}</div>
 <div class="msh"><span class="spk">${esc(l.ms)}</span><small>${i.ms.length?`${dn} / ${i.ms.length}`:''}</small></div>
 ${i.ms.length?`<div class="mbar" style="margin-top:4px"><i style="max-width:none"><b style="width:${dn/i.ms.length*100}%;background:var(--gold)"></b></i></div>`:''}
 <ul class="msl">${i.ms.map((m,k)=>`<li class="${m.d?'dn':''}"><button class="c" data-ms="${k}">${m.d?'✓':''}</button><div class="mt"><span>${esc(m.t)}</span><i><b style="width:${m.d?100:0}%"></b></i></div><small>${m.d?'100%':'0%'}</small><button class="x" data-msdel="${k}" aria-label="delete">✕</button></li>`).join('')}</ul>
@@ -624,10 +647,10 @@ else if(a==='del'){if(delArm===id){st.items=st.items.filter(x=>x.id!==id);delArm
 else if(a==='share')makeCard(i)});
 
 function openEdit(i){editing=i||null;const l=L();$('#editTitle').textContent=i?l.edit:l.add.replace('＋ ','');
-$('#fTitle').value=i?.t||'';$('#fCat').value=i?.c||(catF!=='all'?catF:'travel');$('#fPrio').value=i?.p||2;$('#fAge').value=i?.age||'';$('#fDue').value=i?.due||'';$('#fBudget').value=i?.b||'';$('#fWhy').value=i?.why||'';open('#dlgEdit');setTimeout(()=>$('#fTitle').focus(),60)}
+$('#fTitle').value=i?.t||'';$('#fCat').value=i?.c||(catF!=='all'?catF:'travel');$('#fPrio').value=i?.p||2;$('#fDue').value=i?.due||'';$('#fMore').open=!!i;$('#fBudget').value=i?.b||'';$('#fWhy').value=i?.why||'';open('#dlgEdit');setTimeout(()=>$('#fTitle').focus(),60)}
 $('#addBtn').onclick=()=>openEdit();
 const newItem=(t,c)=>({id:'i'+Date.now()+Math.random().toString(36).slice(2,6),t,c,p:2,age:0,b:0,why:'',year:false,s:0,sd:{0:today()},ms:[]});
-$('#editForm').addEventListener('submit',e=>{e.preventDefault();const v={t:$('#fTitle').value.trim(),c:$('#fCat').value,p:+$('#fPrio').value,age:+$('#fAge').value||0,due:$('#fDue').value||'',b:+$('#fBudget').value||0,why:$('#fWhy').value.trim()};if(!v.t)return;
+$('#editForm').addEventListener('submit',e=>{e.preventDefault();const v={t:$('#fTitle').value.trim(),c:$('#fCat').value,p:+$('#fPrio').value,due:$('#fDue').value||'',b:+$('#fBudget').value||0,why:$('#fWhy').value.trim()};if(!v.t)return;
 if(editing)Object.assign(editing,v);else st.items.unshift(Object.assign(newItem(v.t,v.c),v));touch();save();closeD(e.target);checkBadges();render()});
 
 function openDone(i){doneId=i.id;photo=null;$('#doneName').textContent=i.t;$('#dDate').value=today();$('#dNote').value=i.note||'';$('#dPhoto').value='';$('#dPrev').style.display='none';open('#dlgDone');burst()}
@@ -882,11 +905,23 @@ function confirmDone() {
   i.place = fd.place; i.with = fd.with; i.rate = fd.rate; i.tags = fd.tags; i.note = fd.note;
   SLOTS.forEach((s, k) => { if (fd.photos[k]) i[s] = fd.photos[k]; else delete i[s]; });
   delete i.draft;
-  touch(); save(); checkBadges(); render();
+  const before = [...st.badges];
+  touch(); checkBadges(true); save(); render();
   flow.classList.remove('on'); fd = null;
   if (wasEdit) { toast(t().saved); return; }
-  burst();
-  setTimeout(() => { try { makeCard(i); } catch (e) {} }, 900);
+  const nw = st.badges.filter(k => !before.includes(k));
+  const ask = () => {
+    const l = L(), sh = document.getElementById('advSheet');
+    sh.innerHTML = `<div class="advt">🎉 ${esc(i.t)}</div><div class="advn">${esc(l.shareAsk)}</div><button class="ab main" data-v="y">${esc(l.shareYes)}</button><button class="ab sub" data-v="n">${esc(l.shareNo)}</button>`;
+    sh.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; adv.classList.remove('on'); if (b.dataset.v === 'y') { try { makeCard(i); } catch (er) {} } };
+    adv.classList.add('on');
+  };
+  if (nw.length) {
+    showBadge(nw[0], true);
+    const bd = document.getElementById('dlgBadge');
+    const mo = new MutationObserver(() => { if (!bd.classList.contains('on')) { mo.disconnect(); setTimeout(ask, 250); } });
+    mo.observe(bd, { attributes: true, attributeFilter: ['class'] });
+  } else { burst(); setTimeout(ask, 1200); }
 }
 
 // ---- 詳情頁：完成的願望顯示回憶卡＋取消完成／編輯；有草稿顯示繼續 ----
