@@ -42,3 +42,5 @@
 - index.html（v3 單檔）、cover.jpg、badges.zip（b1~b9.webp）
 - 封面主視覺_v3_扁平風.png、徽章總表_v2_扁平風.png
 - 舊版：index_v2_舊版.html、cover_v2_舊版.jpg、封面主視覺_v2_直式.png
+
+- 2026-12-06：接上怪獸統計中心（index 載入 stats.js；Supabase 帳號建立 2 分鐘內第一次登入＝signup()）

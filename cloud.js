@@ -263,6 +263,8 @@ sb.auth.onAuthStateChange(async (ev, session) => {
   paint();
   if (user && (!was || was.id !== user.id)) {
     const loud = ev === 'SIGNED_IN' && !sessionStorage.getItem('bl-greeted');
+    // 怪獸統計中心：帳號剛建立（2 分鐘內）＝新註冊
+    try { if (ev === 'SIGNED_IN' && Date.now() - new Date(user.created_at).getTime() < 120000 && !localStorage.getItem('bl-signup-' + user.id)) { localStorage.setItem('bl-signup-' + user.id, '1'); window.MonsterStats?.signup(); } } catch (e) {}
     try { if (loud) toast(w().syncing); await pull(true); await push(); if (loud) { toast(w().welcome); sessionStorage.setItem('bl-greeted', '1'); } }
     catch (e) { console.warn('[bl] pull', e); toast(w().fail); }
   }
